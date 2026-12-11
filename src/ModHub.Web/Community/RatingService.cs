@@ -8,8 +8,12 @@ using ModHub.Web.Permissions;
 
 namespace ModHub.Web.Community;
 
+public sealed record RatingSummary(double Average, int Count);
+
 public interface IRatingService
 {
+    Task<RatingSummary> GetSummaryAsync(string modId, CancellationToken ct = default);
+
     Task<int?> GetOwnAsync(ActingUser? user, string modId, CancellationToken ct = default);
 
     Task<Result> SetAsync(ActingUser? user, string modId, int stars, CancellationToken ct = default);
@@ -25,6 +29,16 @@ public sealed class RatingService(
     IMetaIndexService meta,
     TimeProvider time) : IRatingService
 {
+    public async Task<RatingSummary> GetSummaryAsync(string modId, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var snapshot = await db.Snapshots.AsNoTracking()
+            .Where(s => s.Id == modId)
+            .Select(s => new RatingSummary(s.RatingAverage, s.RatingCount))
+            .FirstOrDefaultAsync(ct);
+        return snapshot ?? new RatingSummary(0, 0);
+    }
+
     public async Task<int?> GetOwnAsync(ActingUser? user, string modId, CancellationToken ct = default)
     {
         if (user is null)

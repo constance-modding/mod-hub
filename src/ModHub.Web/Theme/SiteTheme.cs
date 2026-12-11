@@ -123,8 +123,8 @@ public sealed class SiteTheme
 
         if (Read(Image("ButtonPrimaryHover")) is { } hover && Read(Image("ButtonPrimaryPressed")) is { } pressed)
         {
-            Add("btn-hover.png", hover, "image/png");
-            Add("btn-pressed.png", pressed, "image/png");
+            Add("btn-hover.png", BrushImage.KeepLargestShape(hover), "image/png");
+            Add("btn-pressed.png", BrushImage.KeepLargestShape(pressed), "image/png");
         }
 
         foreach (var (role, asset) in new[] { ("TitleFont", "title-font.ttf"), ("BodyFont", "body-font.ttf") })

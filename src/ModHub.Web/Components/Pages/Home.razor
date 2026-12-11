@@ -4,24 +4,37 @@
 
 <PageTitle>@L["Site.Name"]</PageTitle>
 <HeadContent>
+    @if (Theme.HasLogo)
+    {
+        <link rel="preload" as="image" href="/theme/logo.webp?v=@Theme.Version" fetchpriority="high" />
+    }
     <meta name="description" content="@L["Home.Pitch"]" />
     <meta property="og:title" content="@L["Site.Name"]" />
     <meta property="og:description" content="@L["Home.Pitch"]" />
     <meta property="og:type" content="website" />
 </HeadContent>
 
-<section class="hero c-panel">
+<section class="hero">
     @if (Theme.HasLogo)
     {
-        <img class="hero-logo" src="/theme/logo.webp?v=@Theme.Version" width="340" height="101" alt="Constance" />
+        <img class="hero-logo" src="/theme/logo.webp?v=@Theme.Version" width="340" height="101" alt="Constance" fetchpriority="high" decoding="async" />
     }
-    <h1>@L["Home.Title"]</h1>
+    else
+    {
+        <p class="wordmark hero-wordmark" aria-hidden="true">Constance</p>
+    }
+    <h1 class="hero-tagline">@L["Home.Title"]</h1>
     <p class="hero-pitch">@L["Home.Pitch"]</p>
     <p class="hero-actions">
         <a class="btn btn-primary btn-lg" href="https://github.com/constance-modding/mod-manager/releases/latest">@L["Home.GetManager"]</a>
         <a class="btn" href="/mods">@L["Home.Browse"]</a>
     </p>
 </section>
+
+@if (LoginState == "unavailable")
+{
+    <div class="callout" role="status">@L["Home.LoginUnavailable"]</div>
+}
 
 @if (_mods.Count == 0)
 {
@@ -33,20 +46,22 @@ else
     {
         <section aria-labelledby="featured">
             <h2 id="featured">@L["Home.Featured"]</h2>
-            <div class="card-grid">@foreach (var mod in _featured) { <ModCard Mod="mod" /> }</div>
+            <div class="card-grid">@for (var n = 0; n < _featured.Count; n++) { <ModCard Mod="_featured[n]" Index="n" /> }</div>
         </section>
     }
     <section aria-labelledby="recent">
         <h2 id="recent">@L["Home.Recent"]</h2>
-        <div class="card-grid">@foreach (var mod in _recent) { <ModCard Mod="mod" /> }</div>
+        <div class="card-grid">@for (var n = 0; n < _recent.Count; n++) { <ModCard Mod="_recent[n]" Index="n" /> }</div>
     </section>
     <section aria-labelledby="popular">
         <h2 id="popular">@L["Home.Popular"]</h2>
-        <div class="card-grid">@foreach (var mod in _popular) { <ModCard Mod="mod" /> }</div>
+        <div class="card-grid">@for (var n = 0; n < _popular.Count; n++) { <ModCard Mod="_popular[n]" Index="n" /> }</div>
     </section>
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "login")] private string? LoginState { get; set; }
+
     private IReadOnlyList<ModListItem> _mods = [];
     private List<ModListItem> _featured = [];
     private List<ModListItem> _recent = [];

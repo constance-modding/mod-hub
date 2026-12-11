@@ -39,7 +39,7 @@
     <div class="banner-notice" role="status">@L["Mod.HiddenNotice"]</div>
 }
 
-<article class="mod-detail">
+<article class="mod-detail @(_page.Banner is not null ? "has-banner" : "")">
     @if (_page.Banner is { } banner)
     {
         <img class="mod-banner" src="@banner.Url" width="@banner.Width" height="@banner.Height" style="aspect-ratio:@banner.Width / @banner.Height" alt="" decoding="async" />
@@ -51,12 +51,14 @@
             <h1>@_page.Name</h1>
             <p class="muted">@L["Mod.By", _page.Author]</p>
             <div class="mod-header-meta">
-                <Stars Value="@_page.RatingAverage" Count="@_page.RatingCount" />
-                <span>@(_page.RatingCount > 0 ? Formatting.Rating(_page.RatingAverage) + " (" + _page.RatingCount + ")" : L["Rating.None"].Value)</span>
-                <span>⭳ @Formatting.Compact(_page.Downloads) @L["Mod.Downloads"]</span>
+                <span class="meta-pill meta-rating">
+                    <Stars Value="@_page.RatingAverage" Count="@_page.RatingCount" id="hdr-stars" />
+                    <span id="hdr-rating-text">@(_page.RatingCount > 0 ? Formatting.Rating(_page.RatingAverage) + " (" + _page.RatingCount + ")" : L["Rating.None"].Value)</span>
+                </span>
+                <span class="meta-pill"><Icon Name="download" /> @Formatting.Compact(_page.Downloads) @L["Mod.Downloads"]</span>
                 @if (_page.LatestVersion is not null)
                 {
-                    <span>@L["Mod.Latest", _page.LatestVersion]</span>
+                    <span class="meta-pill"><Icon Name="tag" /> @L["Mod.Latest", _page.LatestVersion]</span>
                 }
             </div>
             @if (_page.Tags.Count > 0)
@@ -68,14 +70,14 @@
                 {
                     <a class="btn btn-primary" href="@_download.Url" rel="nofollow">@L["Mod.Download"]</a>
                 }
-                <a class="btn" href="constance-mods://install/@Uri.EscapeDataString(_page.Id)" title="@L["Mod.OpenInManagerHint"]">@L["Mod.OpenInManager"]</a>
+                <a class="btn" href="constance-mods://install/@Uri.EscapeDataString(_page.Id)" data-enhance-nav="false" title="@L["Mod.OpenInManagerHint"]">@L["Mod.OpenInManager"]</a>
                 <a class="btn" href="@Formatting.GitHubUrl(_page.Repo)" rel="noopener">@L["Mod.GitHub"]</a>
                 @if (_canEdit)
                 {
                     <a class="btn" href="/mods/@Uri.EscapeDataString(_page.Id)/edit">@L["Mod.Edit"]</a>
                 }
             </div>
-            <p class="muted small">@L["Mod.OpenInManagerHint"]</p>
+            <p class="muted small manager-hint">@L["Mod.OpenInManagerHint"] <a href="https://github.com/constance-modding/mod-manager/releases/latest" rel="noopener">@L["Mod.GetManager"]</a></p>
         </div>
     </header>
 
@@ -110,18 +112,21 @@
                 var prev = (i + _page.Screenshots.Count - 1) % _page.Screenshots.Count;
                 var next = (i + 1) % _page.Screenshots.Count;
                 <div class="lightbox" id="shot-@i" role="dialog" aria-label="@L["Mod.Screenshot", i + 1]">
-                    <a class="lightbox-close" href="@GalleryHref("screenshots")" data-enhance-nav="false" aria-label="@L["Common.Close"]">×</a>
+                    <a class="lightbox-close" href="@GalleryHref("screenshots")" data-enhance-nav="false" aria-label="@L["Common.Close"]"><Icon Name="x" Size="22" /></a>
                     @if (_page.Screenshots.Count > 1)
                     {
-                        <a class="lightbox-nav prev" href="@GalleryHref("shot-" + prev)" data-enhance-nav="false" aria-label="@L["Common.Previous"]">‹</a>
-                        <a class="lightbox-nav next" href="@GalleryHref("shot-" + next)" data-enhance-nav="false" aria-label="@L["Common.Next"]">›</a>
+                        <a class="lightbox-nav prev" href="@GalleryHref("shot-" + prev)" data-enhance-nav="false" aria-label="@L["Common.Previous"]"><Icon Name="chevron-left" Size="22" /></a>
+                        <a class="lightbox-nav next" href="@GalleryHref("shot-" + next)" data-enhance-nav="false" aria-label="@L["Common.Next"]"><Icon Name="chevron-right" Size="22" /></a>
                     }
                     <figure>
                         <img src="@shot.Url" width="@shot.Width" height="@shot.Height" alt="@(shot.Caption ?? "")" loading="lazy" decoding="async" />
-                        @if (!string.IsNullOrWhiteSpace(shot.Caption))
-                        {
-                            <figcaption>@shot.Caption</figcaption>
-                        }
+                        <figcaption>
+                            <span class="lightbox-count">@(i + 1) / @_page.Screenshots.Count</span>
+                            @if (!string.IsNullOrWhiteSpace(shot.Caption))
+                            {
+                                <span class="lightbox-caption">@shot.Caption</span>
+                            }
+                        </figcaption>
                     </figure>
                 </div>
             }

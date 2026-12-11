@@ -176,6 +176,7 @@
   <data name="Nav.Admin" xml:space="preserve"><value>Admin</value></data>
   <data name="Nav.Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Nav.Login" xml:space="preserve"><value>Log in with GitHub</value></data>
+  <data name="Nav.LoginShort" xml:space="preserve"><value>Log in</value></data>
   <data name="Nav.LoginDisabled" xml:space="preserve"><value>Login is disabled (GitHub OAuth app not configured).</value></data>
   <data name="Nav.LoginDisabledShort" xml:space="preserve"><value>Login disabled</value></data>
   <data name="Nav.Logout" xml:space="preserve"><value>Log out</value></data>
@@ -225,4 +226,31 @@
   <data name="Toast.ScreenshotsAdded" xml:space="preserve"><value>Screenshots added</value></data>
   <data name="Toast.SyncDone" xml:space="preserve"><value>Sync finished</value></data>
   <data name="Toast.UserUpdated" xml:space="preserve"><value>User updated</value></data>
+  <data name="Rating.Hint1" xml:space="preserve"><value>Poor</value></data>
+  <data name="Rating.Hint2" xml:space="preserve"><value>Fair</value></data>
+  <data name="Rating.Hint3" xml:space="preserve"><value>Good</value></data>
+  <data name="Rating.Hint4" xml:space="preserve"><value>Great</value></data>
+  <data name="Rating.Hint5" xml:space="preserve"><value>Excellent</value></data>
+  <data name="Rating.SummaryOne" xml:space="preserve"><value>1 rating</value></data>
+  <data name="Rating.SummaryMany" xml:space="preserve"><value>{1} ratings</value></data>
+  <data name="Rating.SummaryNone" xml:space="preserve"><value>No ratings yet. Be the first to rate this mod.</value></data>
+  <data name="Rating.LoginCallout" xml:space="preserve"><value>Log in with GitHub to rate this mod.</value></data>
+  <data name="Comments.LoginToComment" xml:space="preserve"><value>Log in to comment</value></data>
+  <data name="Comments.LoginPlaceholder" xml:space="preserve"><value>Log in with GitHub to join the discussion</value></data>
+  <data name="Comments.EmptyTitle" xml:space="preserve"><value>No comments yet</value></data>
+  <data name="Comments.EmptyCta" xml:space="preserve"><value>Be the first to comment</value></data>
+  <data name="Comments.Replying" xml:space="preserve"><value>Replying to {0}</value></data>
+  <data name="Comment.More" xml:space="preserve"><value>More actions</value></data>
+  <data name="Time.JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="Time.MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Time.HoursAgo" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="Time.DaysAgo" xml:space="preserve"><value>{0} d ago</value></data>
+  <data name="Home.LoginUnavailable" xml:space="preserve"><value>Login is not available on this server right now.</value></data>
+  <data name="Mod.GetManager" xml:space="preserve"><value>Get the manager</value></data>
+  <data name="Mods.ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Me.BrowseMods" xml:space="preserve"><value>Browse mods</value></data>
+  <data name="Edit.Unsaved" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Edit.UploadingBanner" xml:space="preserve"><value>Uploading...</value></data>
+  <data name="Layout.Menu" xml:space="preserve"><value>Account menu</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Community mods for Constance</value></data>
 </root>

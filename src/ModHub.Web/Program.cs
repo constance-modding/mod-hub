@@ -117,6 +117,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = ["font/ttf", "font/otf", "application/x-font-ttf"];
+});
 builder.Services.AddBlazorBlueprintComponents();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
@@ -172,6 +177,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/error", createScopeForErrors: true);
 }
 
+app.UseResponseCompression();
 app.UseStaticFiles();
 app.UseWhen(
     http => !http.Request.Path.StartsWithSegments("/api") && !http.Request.Path.StartsWithSegments("/media") && !http.Request.Path.StartsWithSegments("/theme"),

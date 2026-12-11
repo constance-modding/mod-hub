@@ -176,6 +176,7 @@
   <data name="Nav.Admin" xml:space="preserve"><value>Admin</value></data>
   <data name="Nav.Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="Nav.Login" xml:space="preserve"><value>Connexion GitHub</value></data>
+  <data name="Nav.LoginShort" xml:space="preserve"><value>Connexion</value></data>
   <data name="Nav.LoginDisabled" xml:space="preserve"><value>La connexion est désactivée (application GitHub OAuth non configurée).</value></data>
   <data name="Nav.LoginDisabledShort" xml:space="preserve"><value>Connexion désactivée</value></data>
   <data name="Nav.Logout" xml:space="preserve"><value>Se déconnecter</value></data>
@@ -225,4 +226,31 @@
   <data name="Toast.ScreenshotsAdded" xml:space="preserve"><value>Captures ajoutées</value></data>
   <data name="Toast.SyncDone" xml:space="preserve"><value>Synchronisation terminée</value></data>
   <data name="Toast.UserUpdated" xml:space="preserve"><value>Utilisateur mis à jour</value></data>
+  <data name="Rating.Hint1" xml:space="preserve"><value>Mauvais</value></data>
+  <data name="Rating.Hint2" xml:space="preserve"><value>Moyen</value></data>
+  <data name="Rating.Hint3" xml:space="preserve"><value>Bien</value></data>
+  <data name="Rating.Hint4" xml:space="preserve"><value>Très bien</value></data>
+  <data name="Rating.Hint5" xml:space="preserve"><value>Excellent</value></data>
+  <data name="Rating.SummaryOne" xml:space="preserve"><value>1 note</value></data>
+  <data name="Rating.SummaryMany" xml:space="preserve"><value>{1} notes</value></data>
+  <data name="Rating.SummaryNone" xml:space="preserve"><value>Aucune note pour le moment. Soyez le premier à noter ce mod.</value></data>
+  <data name="Rating.LoginCallout" xml:space="preserve"><value>Connectez-vous avec GitHub pour noter ce mod.</value></data>
+  <data name="Comments.LoginToComment" xml:space="preserve"><value>Se connecter pour commenter</value></data>
+  <data name="Comments.LoginPlaceholder" xml:space="preserve"><value>Connectez-vous avec GitHub pour participer à la discussion</value></data>
+  <data name="Comments.EmptyTitle" xml:space="preserve"><value>Aucun commentaire</value></data>
+  <data name="Comments.EmptyCta" xml:space="preserve"><value>Soyez le premier à commenter</value></data>
+  <data name="Comments.Replying" xml:space="preserve"><value>En réponse à {0}</value></data>
+  <data name="Comment.More" xml:space="preserve"><value>Plus d'actions</value></data>
+  <data name="Time.JustNow" xml:space="preserve"><value>à l'instant</value></data>
+  <data name="Time.MinutesAgo" xml:space="preserve"><value>il y a {0} min</value></data>
+  <data name="Time.HoursAgo" xml:space="preserve"><value>il y a {0} h</value></data>
+  <data name="Time.DaysAgo" xml:space="preserve"><value>il y a {0} j</value></data>
+  <data name="Home.LoginUnavailable" xml:space="preserve"><value>La connexion n'est pas disponible sur ce serveur pour le moment.</value></data>
+  <data name="Mod.GetManager" xml:space="preserve"><value>Obtenir le gestionnaire</value></data>
+  <data name="Mods.ClearFilters" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="Me.BrowseMods" xml:space="preserve"><value>Parcourir les mods</value></data>
+  <data name="Edit.Unsaved" xml:space="preserve"><value>Modifications non enregistrées</value></data>
+  <data name="Edit.UploadingBanner" xml:space="preserve"><value>Envoi en cours...</value></data>
+  <data name="Layout.Menu" xml:space="preserve"><value>Menu du compte</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Mods communautaires pour Constance</value></data>
 </root>

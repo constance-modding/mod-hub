@@ -8,14 +8,14 @@
 
 <h1>@L["Mods.Title"]</h1>
 
-<form class="filters c-panel" method="get" action="/mods" role="search">
+<form class="filters c-panel" method="get" action="/mods" role="search" data-enhance>
     <label class="field grow">
         <span>@L["Mods.Search"]</span>
         <input type="search" name="q" value="@Q" placeholder="@L["Mods.SearchPlaceholder"]" maxlength="100" />
     </label>
     <label class="field">
         <span>@L["Mods.Tag"]</span>
-        <select name="tag">
+        <select name="tag" onchange="this.form.requestSubmit()">
             <option value="">@L["Mods.AllTags"]</option>
             @foreach (var tag in _tags)
             {
@@ -25,7 +25,7 @@
     </label>
     <label class="field">
         <span>@L["Mods.Sort"]</span>
-        <select name="sort">
+        <select name="sort" onchange="this.form.requestSubmit()">
             @foreach (var sort in Enum.GetValues<ModSort>())
             {
                 <option value="@sort.ToString().ToLowerInvariant()" selected="@(sort == _query.Sort)">@L["Sort." + sort]</option>
@@ -33,19 +33,23 @@
         </select>
     </label>
     <button type="submit" class="btn btn-primary">@L["Mods.Apply"]</button>
+    <p class="filters-count muted" role="status">@L["Mods.Count", _page.Total]</p>
 </form>
 
 @if (_page.Total == 0)
 {
-    <p class="muted">@L["Mods.NoResults"]</p>
+    <div class="empty-state">
+        <Icon Name="search" Size="40" />
+        <p>@L["Mods.NoResults"]</p>
+        <a class="btn" href="/mods">@L["Mods.ClearFilters"]</a>
+    </div>
 }
 else
 {
-    <p class="muted" role="status">@L["Mods.Count", _page.Total]</p>
     <div class="card-grid">
-        @foreach (var mod in _page.Items)
+        @for (var n = 0; n < _page.Items.Count; n++)
         {
-            <ModCard Mod="mod" />
+            <ModCard Mod="_page.Items[n]" Index="n" />
         }
     </div>
     <Pager Page="_page.Page" Pages="_page.Pages" Href="@(p => "/mods" + _query.ToQueryString(page: p))" />

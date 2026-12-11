@@ -4,7 +4,7 @@
 @inject ModHub.Web.Theme.SiteTheme Theme
 @inject NavigationManager Navigation
 
-<a class="skip-link" href="@(_path)#main">@L["Layout.Skip"]</a>
+<a class="skip-link" href="@(_path)#main" data-enhance-nav="false">@L["Layout.Skip"]</a>
 <header class="site-header">
     <div class="site-header-inner">
         <a class="brand" href="/" aria-label="@L["Site.Name"]">
@@ -12,38 +12,43 @@
             {
                 <img src="/theme/logo.webp?v=@Theme.Version" width="121" height="36" alt="Constance" />
             }
-            <span class="brand-text">@L["Site.Name"]</span>
+            <span class="brand-text wordmark">Constance <small>Mods</small></span>
         </a>
         <nav class="main-nav" aria-label="@L["Layout.Navigation"]">
-            <a href="/mods">@L["Nav.Mods"]</a>
+            <a href="/mods" aria-current="@Current("/mods")">@L["Nav.Mods"]</a>
             @if (_user is not null)
             {
-                <a href="/dashboard">@L["Nav.Dashboard"]</a>
+                <a href="/dashboard" aria-current="@Current("/dashboard")">@L["Nav.Dashboard"]</a>
             }
             @if (_user is { IsAdmin: true })
             {
-                <a href="/admin">@L["Nav.Admin"]</a>
+                <a href="/admin" aria-current="@Current("/admin")">@L["Nav.Admin"]</a>
             }
         </nav>
         <div class="header-right">
             <div class="lang-switch" role="group" aria-label="@L["Layout.Language"]">
-                <a href="/culture/set?culture=en&returnUrl=@Uri.EscapeDataString(_returnUrl)" aria-current="@(IsFrench ? null : "true")" lang="en">EN</a>
-                <a href="/culture/set?culture=fr&returnUrl=@Uri.EscapeDataString(_returnUrl)" aria-current="@(IsFrench ? "true" : null)" lang="fr">FR</a>
+                <a href="/culture/set?culture=en&returnUrl=@Uri.EscapeDataString(_returnUrl)" data-enhance-nav="false" data-keep-hash data-keep-scroll aria-current="@(IsFrench ? null : "true")" lang="en">EN</a>
+                <a href="/culture/set?culture=fr&returnUrl=@Uri.EscapeDataString(_returnUrl)" data-enhance-nav="false" data-keep-hash data-keep-scroll aria-current="@(IsFrench ? "true" : null)" lang="fr">FR</a>
             </div>
             @if (_user is not null)
             {
-                <details class="user-menu">
-                    <summary>
+                <details class="user-menu" data-menu>
+                    <summary aria-label="@L["Layout.Menu"]">
                         @if (!string.IsNullOrEmpty(_user.AvatarUrl))
                         {
                             <img class="avatar" src="@_user.AvatarUrl" width="28" height="28" alt="" />
                         }
-                        <span>@_user.Login</span>
+                        else
+                        {
+                            <span class="avatar avatar-fallback" aria-hidden="true">@(_user.Login.Length > 0 ? _user.Login[..1].ToUpperInvariant() : "?")</span>
+                        }
+                        <span class="user-name">@_user.Login</span>
                     </summary>
                     <div class="menu c-card">
                         <a href="/me">@L["Nav.Me"]</a>
-                        <form method="post" action="/auth/logout">
+                        <form method="post" action="/auth/logout" data-keep-hash>
                             <AntiforgeryToken />
+                            <input type="hidden" name="returnUrl" value="@_returnUrl" />
                             <button type="submit" class="linklike">@L["Nav.Logout"]</button>
                         </form>
                     </div>
@@ -51,7 +56,7 @@
             }
             else if (GitHub.Value.IsConfigured)
             {
-                <a class="btn btn-primary" href="/auth/login?returnUrl=@Uri.EscapeDataString(_returnUrl)">@L["Nav.Login"]</a>
+                <a class="btn btn-primary btn-login" href="/auth/login?returnUrl=@Uri.EscapeDataString(_returnUrl)" data-enhance-nav="false" data-keep-hash aria-label="@L["Nav.Login"]"><Icon Name="user" /><span class="btn-label">@L["Nav.Login"]</span><span class="btn-label-short" aria-hidden="true">@L["Nav.LoginShort"]</span></a>
             }
             else
             {
@@ -71,12 +76,23 @@
 </main>
 
 <footer class="site-footer">
+    <div class="footer-brand">
+        @if (Theme.HasLogo)
+        {
+            <img src="/theme/logo.webp?v=@Theme.Version" width="91" height="27" alt="Constance" loading="lazy" decoding="async" />
+        }
+        else
+        {
+            <span class="wordmark" aria-hidden="true">Constance</span>
+        }
+        <span class="muted small">@L["Footer.Tagline"]</span>
+    </div>
     <nav aria-label="@L["Layout.Footer"]">
         <a href="https://github.com/constance-modding">@L["Footer.Org"]</a>
         <a href="https://github.com/constance-modding/mod-db">@L["Footer.ModDb"]</a>
         <a href="https://github.com/constance-modding/mod-manager/releases/latest">@L["Footer.Manager"]</a>
     </nav>
-    <p class="muted">@L["Footer.Credit"]</p>
+    <p class="muted small footer-credit">@L["Footer.Credit"]</p>
 </footer>
 
 @code {
@@ -84,12 +100,16 @@
     private string _returnUrl = "/";
     private string _path = "/";
 
+    private string? Current(string prefix) =>
+        _path.Equals(prefix, StringComparison.OrdinalIgnoreCase) || _path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase) ? "page" : null;
+
     private static bool IsFrench => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
 
     protected override async Task OnInitializedAsync()
     {
         _user = await Users.GetAsync();
-        _path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0];
-        _returnUrl = _path;
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        _returnUrl = ModHub.Web.Auth.ReturnUrl.FromRelative(relative);
+        _path = "/" + relative.Split('#', '?')[0];
     }
 }

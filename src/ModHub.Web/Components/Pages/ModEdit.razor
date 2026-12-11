@@ -11,6 +11,7 @@
 @inject ILogger<ModEdit> Log
 @inject DialogService Dialogs
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <InteractiveHost />
 <PageTitle>@L["Edit.Title"] - @L["Site.Name"]</PageTitle>
@@ -28,7 +29,7 @@ else if (_state == State.Ready && _page is not null)
     <h1>@L["Edit.Heading", _page.Name]</h1>
     <p><a href="/mods/@Uri.EscapeDataString(ModId)">« @L["Edit.Back"]</a></p>
 
-    <section class="c-panel edit-section" aria-labelledby="edit-content">
+    <section class="c-panel edit-section" aria-labelledby="edit-content" data-dirty-scope data-dirty-message="@L["Edit.Unsaved"]">
         <h2 id="edit-content">@L["Edit.Content"]</h2>
         <label class="field">
             <span>@L["Edit.Summary"] <span class="muted small">(@_summary.Length/@ModPageService.MaxSummary)</span></span>
@@ -51,8 +52,9 @@ else if (_state == State.Ready && _page is not null)
             <label class="field"><span>@L["Link.Issues"]</span><input type="url" @bind="_issues" maxlength="300" /></label>
             <label class="field"><span>@L["Link.Nexus"]</span><input type="url" @bind="_nexus" maxlength="300" /></label>
         </div>
-        <div class="form-actions">
-            <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="Save">@L["Common.Save"]</button>
+        <div class="form-actions sticky-bar">
+            <button type="button" class="btn btn-primary @B("save")" disabled="@(_busy)" @onclick="Save">@L["Common.Save"]</button>
+            <span class="unsaved" id="unsaved-dot" hidden><span class="dot" aria-hidden="true"></span> @L["Edit.Unsaved"]</span>
         </div>
     </section>
 
@@ -64,13 +66,13 @@ else if (_state == State.Ready && _page is not null)
         }
         <p class="muted small">@L["Edit.ImageHint", Formatting.Size(ImageStore.MaxUploadBytes)]</p>
         <div class="form-actions">
-            <label class="btn file-btn">
+            <label class="btn file-btn @B("banner")">
                 @L["Edit.ChooseBanner"]
                 <InputFile OnChange="UploadBanner" accept="image/png,image/jpeg,image/webp,image/gif" />
             </label>
             @if (_page.Banner is not null)
             {
-                <button type="button" class="btn" disabled="@(_busy)" @onclick="RemoveBanner">@L["Edit.RemoveBanner"]</button>
+                <button type="button" class="btn @B("rmbanner")" disabled="@(_busy)" @onclick="RemoveBanner">@L["Edit.RemoveBanner"]</button>
             }
         </div>
     </section>
@@ -79,7 +81,7 @@ else if (_state == State.Ready && _page is not null)
         <h2 id="edit-shots">@L["Edit.Screenshots"]</h2>
         <p class="muted small">@L["Edit.ImageHint", Formatting.Size(ImageStore.MaxUploadBytes)]</p>
         <div class="form-actions">
-            <label class="btn file-btn">
+            <label class="btn file-btn @(_uploadTotal > 0 ? "is-busy" : "")">
                 @L["Edit.AddScreenshots"]
                 <InputFile OnChange="UploadScreenshots" multiple accept="image/png,image/jpeg,image/webp,image/gif" />
             </label>
@@ -114,7 +116,7 @@ else if (_state == State.Ready && _page is not null)
                         <div class="form-actions">
                             <button type="button" class="btn" disabled="@(_busy || index == 0)" @onclick="() => Move(index, -1)" aria-label="@L["Edit.MoveUp"]">↑</button>
                             <button type="button" class="btn" disabled="@(_busy || index == _page.Screenshots.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@L["Edit.MoveDown"]">↓</button>
-                            <button type="button" class="btn btn-danger" disabled="@(_busy)" @onclick="() => DeleteShot(shot.Id)">@L["Common.Delete"]</button>
+                            <button type="button" class="btn btn-danger @B("del-" + shot.Id)" disabled="@(_busy)" @onclick="() => DeleteShot(shot.Id)">@L["Common.Delete"]</button>
                         </div>
                     </li>
                 }
@@ -192,7 +194,11 @@ else if (_state == State.Ready && _page is not null)
 
     private async Task RefreshMedia() => _page = await Pages.GetAsync(ModId, includeNonPublic: true) ?? _page;
 
-    private async Task<bool> Run(Func<Task<Result>> action, string? successKey = null)
+    private string? _busyKey;
+
+    private string B(string key) => _busyKey == key ? "is-busy" : "";
+
+    private async Task<bool> Run(Func<Task<Result>> action, string? successKey = null, string key = "")
     {
         if (_busy)
         {
@@ -200,6 +206,7 @@ else if (_state == State.Ready && _page is not null)
         }
 
         _busy = true;
+        _busyKey = key;
         try
         {
             var result = await action();
@@ -211,7 +218,7 @@ else if (_state == State.Ready && _page is not null)
 
             if (successKey is not null)
             {
-                Toasts.Success(L[successKey], "");
+                Toasts.Ok(L[successKey]);
             }
 
             return true;
@@ -225,6 +232,7 @@ else if (_state == State.Ready && _page is not null)
         finally
         {
             _busy = false;
+            _busyKey = null;
         }
     }
 
@@ -236,7 +244,10 @@ else if (_state == State.Ready && _page is not null)
             Clean(_summary),
             string.IsNullOrWhiteSpace(_description) ? null : _description,
             new ModLinksView(Clean(_website), Clean(_discord), Clean(_wiki), Clean(_issues), Clean(_nexus)));
-        await Run(() => Pages.UpdateAsync(_user, ModId, update), "Toast.PageSaved");
+        if (await Run(() => Pages.UpdateAsync(_user, ModId, update), "Toast.PageSaved", "save"))
+        {
+            await JS.InvokeVoidAsync("modhub.setDirty", false);
+        }
     }
 
     private async Task UploadBanner(InputFileChangeEventArgs e)
@@ -251,7 +262,7 @@ else if (_state == State.Ready && _page is not null)
             {
                 await using var stream = e.File.OpenReadStream(ImageStore.MaxUploadBytes);
                 return (await Media.SetBannerAsync(_user, ModId, stream)) as Result;
-            }, "Toast.BannerSaved"))
+            }, "Toast.BannerSaved", "banner"))
         {
             await RefreshMedia();
         }
@@ -259,7 +270,7 @@ else if (_state == State.Ready && _page is not null)
 
     private async Task RemoveBanner()
     {
-        if (await Run(() => Media.RemoveBannerAsync(_user, ModId), "Toast.BannerRemoved"))
+        if (await Run(() => Media.RemoveBannerAsync(_user, ModId), "Toast.BannerRemoved", "rmbanner"))
         {
             await RefreshMedia();
         }
@@ -316,7 +327,7 @@ else if (_state == State.Ready && _page is not null)
         await RefreshMedia();
         if (_uploadErrors.Count == 0)
         {
-            Toasts.Success(L["Toast.ScreenshotsAdded"], "");
+            Toasts.Ok(L["Toast.ScreenshotsAdded"]);
         }
     }
 
@@ -338,7 +349,7 @@ else if (_state == State.Ready && _page is not null)
 
     private async Task DeleteShot(int imageId)
     {
-        if (await Dialogs.AskAsync(L, L["Edit.DeleteShotTitle"], L["Edit.DeleteShotText"]) && await Run(() => Media.RemoveScreenshotAsync(_user, ModId, imageId), "Toast.ScreenshotDeleted"))
+        if (await Dialogs.AskAsync(L, L["Edit.DeleteShotTitle"], L["Edit.DeleteShotText"]) && await Run(() => Media.RemoveScreenshotAsync(_user, ModId, imageId), "Toast.ScreenshotDeleted", "del-" + imageId))
         {
             await RefreshMedia();
         }

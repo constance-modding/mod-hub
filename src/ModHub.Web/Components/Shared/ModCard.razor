@@ -1,4 +1,4 @@
-<article class="mod-card c-card">
+<article class="mod-card c-card" style="--i:@Math.Min(Index, 8)">
     <div class="mod-card-head">
         <ModIcon Url="@Mod.IconUrl" Name="@Mod.Name" Size="56" />
         <div class="mod-card-title">
@@ -10,7 +10,7 @@
     <div class="mod-card-meta">
         <Stars Value="@Mod.RatingAverage" Count="@Mod.RatingCount" />
         <span class="muted">@(Mod.RatingCount > 0 ? Formatting.Rating(Mod.RatingAverage) + " (" + Mod.RatingCount + ")" : L["Rating.None"].Value)</span>
-        <span class="muted" title="@L["Mod.Downloads"]">⭳ @Formatting.Compact(Mod.Downloads)</span>
+        <span class="muted meta-downloads" title="@L["Mod.Downloads"]"><Icon Name="download" /> @Formatting.Compact(Mod.Downloads)</span>
     </div>
     @if (Mod.Tags.Count > 0)
     {
@@ -24,4 +24,5 @@
 </article>
 @code {
     [Parameter, EditorRequired] public ModListItem Mod { get; set; } = default!;
+    [Parameter] public int Index { get; set; }
 }

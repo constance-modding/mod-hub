@@ -41,7 +41,7 @@ else
         <section class="c-panel" role="tabpanel">
             @if (_reports.Count == 0)
             {
-                <p class="muted">@L["Admin.NoReports"]</p>
+                <div class="empty-state"><Icon Name="inbox" Size="40" /><p>@L["Admin.NoReports"]</p></div>
             }
             else
             {
@@ -60,18 +60,18 @@ else
                                 <blockquote class="comment-excerpt">@report.CommentExcerpt</blockquote>
                             }
                             <div class="form-actions">
-                                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="() => Resolve(report.Id)">@L["Admin.Resolve"]</button>
+                                <button type="button" class="btn btn-primary @B("resolve-" + report.Id)" disabled="@(_busy)" @onclick="() => Resolve(report.Id)">@L["Admin.Resolve"]</button>
                                 @if (report.CommentId is { } commentId)
                                 {
-                                    <button type="button" class="btn" disabled="@(_busy)" @onclick="() => HideComment(report, commentId)">@L["Admin.HideComment"]</button>
+                                    <button type="button" class="btn @B("hidec-" + report.Id)" disabled="@(_busy)" @onclick="() => HideComment(report, commentId)">@L["Admin.HideComment"]</button>
                                     @if (report.CommentAuthorId is { } authorId)
                                     {
-                                        <button type="button" class="btn btn-danger" disabled="@(_busy)" @onclick="() => BanAuthor(report, authorId)">@L["Admin.BanAuthor", report.CommentAuthorLogin ?? ""]</button>
+                                        <button type="button" class="btn btn-danger @B("ban-" + report.Id)" disabled="@(_busy)" @onclick="() => BanAuthor(report, authorId)">@L["Admin.BanAuthor", report.CommentAuthorLogin ?? ""]</button>
                                     }
                                 }
                                 else
                                 {
-                                    <button type="button" class="btn" disabled="@(_busy)" @onclick="() => HidePage(report)">@L["Admin.HidePage"]</button>
+                                    <button type="button" class="btn @B("hidep-" + report.Id)" disabled="@(_busy)" @onclick="() => HidePage(report)">@L["Admin.HidePage"]</button>
                                 }
                             </div>
                         </li>
@@ -95,7 +95,7 @@ else
                         @if (user.IsAdmin) { <BbBadge>@L["Admin.IsAdmin"]</BbBadge> }
                         @if (user.IsBanned) { <BbBadge Variant="BadgeVariant.Destructive">@L["Admin.IsBanned"]</BbBadge> }
                         <span class="muted grow">@L["Admin.LastSeen", Formatting.DateTime(user.LastSeenAt)]</span>
-                        <button type="button" class="@(user.IsBanned ? "btn" : "btn btn-danger")" disabled="@(_busy || user.IsAdmin)" @onclick="() => ToggleBan(user)">@(user.IsBanned ? L["Admin.Unban"] : L["Admin.Ban"])</button>
+                        <button type="button" class="@(user.IsBanned ? "btn" : "btn btn-danger") @B("banu-" + user.Id)" disabled="@(_busy || user.IsAdmin)" @onclick="() => ToggleBan(user)">@(user.IsBanned ? L["Admin.Unban"] : L["Admin.Ban"])</button>
                     </li>
                 }
             </ul>
@@ -116,7 +116,7 @@ else
                         <span class="muted grow">@entry.Author</span>
                         @if (entry.IsHiddenInDatabase) { <BbBadge Variant="BadgeVariant.Secondary">@L["Admin.HiddenInDb"]</BbBadge> }
                         @if (entry.IsRemoved) { <BbBadge Variant="BadgeVariant.Secondary">@L["Admin.Removed"]</BbBadge> }
-                        <button type="button" class="btn" disabled="@(_busy)" @onclick="() => TogglePage(entry)">@(entry.IsHidden ? L["Admin.Unhide"] : L["Admin.Hide"])</button>
+                        <button type="button" class="btn @B("tp-" + entry.ModId)" disabled="@(_busy)" @onclick="() => TogglePage(entry)">@(entry.IsHidden ? L["Admin.Unhide"] : L["Admin.Hide"])</button>
                     </li>
                 }
             </ul>
@@ -154,7 +154,7 @@ else
             {
                 <p class="muted">@L["Admin.NoSyncYet"]</p>
             }
-            <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="SyncNow">@L["Admin.SyncNow"]</button>
+            <button type="button" class="btn btn-primary @B("sync")" disabled="@(_busy)" @onclick="SyncNow">@L["Admin.SyncNow"]</button>
         </section>
     }
 }
@@ -241,7 +241,11 @@ else
         return result.Value ?? [];
     }
 
-    private async Task Act(Func<Task<Result>> action, string successKey)
+    private string? _busyKey;
+
+    private string B(string key) => _busyKey == key ? "is-busy" : "";
+
+    private async Task Act(Func<Task<Result>> action, string successKey, string key)
     {
         if (_busy)
         {
@@ -249,12 +253,13 @@ else
         }
 
         _busy = true;
+        _busyKey = key;
         try
         {
             var result = await action();
             if (result.IsSuccess)
             {
-                Toasts.Success(L[successKey], "");
+                Toasts.Ok(L[successKey]);
                 await LoadTab();
             }
             else
@@ -270,29 +275,30 @@ else
         finally
         {
             _busy = false;
+            _busyKey = null;
         }
     }
 
     private static string TargetHref(ReportView report) =>
         "/mods/" + Uri.EscapeDataString(report.ModId) + (report.CommentId is { } id ? "#comment-" + id : "");
 
-    private Task Resolve(int id) => Act(() => AdminApi.ResolveReportAsync(_user, id), "Toast.ReportResolved");
+    private Task Resolve(int id) => Act(() => AdminApi.ResolveReportAsync(_user, id), "Toast.ReportResolved", "resolve-" + id);
 
     private async Task HideComment(ReportView report, int commentId)
     {
-        await Act(() => Comments.SetHiddenAsync(_user, commentId, true), "Toast.CommentUpdated");
+        await Act(() => Comments.SetHiddenAsync(_user, commentId, true), "Toast.CommentUpdated", "hidec-" + report.Id);
     }
 
     private async Task HidePage(ReportView report)
     {
-        await Act(() => AdminApi.SetPageHiddenAsync(_user, report.ModId, true), "Toast.PageUpdated");
+        await Act(() => AdminApi.SetPageHiddenAsync(_user, report.ModId, true), "Toast.PageUpdated", "hidep-" + report.Id);
     }
 
     private async Task BanAuthor(ReportView report, int userId)
     {
-        if (await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", report.CommentAuthorLogin ?? ""]))
+        if (await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", report.CommentAuthorLogin ?? ""], "Admin.Ban"))
         {
-            await Act(() => AdminApi.SetUserBannedAsync(_user, userId, true), "Toast.UserUpdated");
+            await Act(() => AdminApi.SetUserBannedAsync(_user, userId, true), "Toast.UserUpdated", "ban-" + report.Id);
         }
     }
 
@@ -302,15 +308,15 @@ else
 
     private async Task ToggleBan(AdminUserView user)
     {
-        if (!user.IsBanned && !await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", user.Login]))
+        if (!user.IsBanned && !await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", user.Login], "Admin.Ban"))
         {
             return;
         }
 
-        await Act(() => AdminApi.SetUserBannedAsync(_user, user.Id, !user.IsBanned), "Toast.UserUpdated");
+        await Act(() => AdminApi.SetUserBannedAsync(_user, user.Id, !user.IsBanned), "Toast.UserUpdated", "banu-" + user.Id);
     }
 
-    private Task TogglePage(AdminPageView page) => Act(() => AdminApi.SetPageHiddenAsync(_user, page.ModId, !page.IsHidden), "Toast.PageUpdated");
+    private Task TogglePage(AdminPageView page) => Act(() => AdminApi.SetPageHiddenAsync(_user, page.ModId, !page.IsHidden), "Toast.PageUpdated", "tp-" + page.ModId);
 
     private async Task AuditPage(int delta)
     {
@@ -326,6 +332,7 @@ else
         }
 
         _busy = true;
+        _busyKey = "sync";
         try
         {
             var result = await AdminApi.TriggerSyncAsync(_user);
@@ -335,7 +342,7 @@ else
             }
             else if (result.Value!.IsSuccess)
             {
-                Toasts.Success(L["Toast.SyncDone"], "");
+                Toasts.Ok(L["Toast.SyncDone"]);
             }
             else
             {
@@ -345,6 +352,7 @@ else
         finally
         {
             _busy = false;
+            _busyKey = null;
         }
     }
 }

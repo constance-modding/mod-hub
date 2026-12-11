@@ -33,7 +33,8 @@ public static class AuthEndpoints
             }
 
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return Results.Redirect("/");
+            var returnUrl = http.Request.HasFormContentType ? (string?)http.Request.Form["returnUrl"] : null;
+            return Results.LocalRedirect(ReturnUrl.ForLogout(returnUrl));
         });
     }
 

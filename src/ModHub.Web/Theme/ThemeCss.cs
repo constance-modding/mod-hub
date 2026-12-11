@@ -123,9 +123,9 @@ body::before {
   height: min(100%, max(900px, 120vh));
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(rgba(16,10,19,.55), rgba(16,10,19,.8)), url("/theme/background.webp?v={{input.Version}}") center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent);
-  mask-image: linear-gradient(#000 55%, transparent);
+  background: linear-gradient(rgba(16,10,19,.35), rgba(16,10,19,.75)), url("/theme/background.webp?v={{input.Version}}") center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
 }
 
 """);
@@ -142,7 +142,10 @@ body::before {
   height: min(100%, max(900px, 120vh));
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at top, #2B1C2D 0%, transparent 70%);
+  background:
+    radial-gradient(ellipse 60% 40% at 18% 8%, rgba(123,82,137,.32) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 14%, rgba(242,193,78,.12) 0%, transparent 70%),
+    radial-gradient(ellipse at 50% 0%, #3A2A3C 0%, transparent 72%);
 }
 
 """);
@@ -181,6 +184,7 @@ body::before {
             AppendPanelLayer(sb, ".c-panel::after", "panel-frame.png", panel, input.Version);
             sb.Append($$"""
 .c-panel { padding: {{Px(panel.Top * panel.Scale + 8)}} {{Px(panel.Right * panel.Scale + 8)}} {{Px(panel.Bottom * panel.Scale + 8)}} {{Px(panel.Left * panel.Scale + 8)}}; }
+.site-main .c-panel:not(.notice-panel) { margin-inline: -8px; }
 
 """);
         }
@@ -267,22 +271,21 @@ body::before {
     {
         sb.Append("""
 .btn.btn-primary { background: rgba(123,82,137,.55); color: var(--c-cream); border: 1px solid var(--c-border-hover); }
+.btn.btn-primary:hover, .btn.btn-primary:focus-visible { background: var(--c-accent-hover); }
+.btn.btn-primary:active { background: #5E3D6B; }
 
 """);
         if (input.HasButtons)
         {
+            // The game brush stroke is irregular, so it is only a hover/pressed accent drawn slightly outside the solid rest-state button.
             sb.Append($$"""
-.btn.btn-primary { background: rgba(123,82,137,.5) center / 100% 100% no-repeat; border-color: var(--c-border-hover); }
-.btn.btn-primary:hover, .btn.btn-primary:focus-visible { background-image: url("/theme/btn-hover.png?v={{input.Version}}"); border-color: transparent; }
-.btn.btn-primary:active { background-image: url("/theme/btn-pressed.png?v={{input.Version}}"); border-color: transparent; }
-
-""");
-        }
-        else
-        {
-            sb.Append("""
-.btn.btn-primary:hover, .btn.btn-primary:focus-visible { background: var(--c-accent-hover); }
-.btn.btn-primary:active { background: #5E3D6B; }
+.btn.btn-primary { position: relative; isolation: isolate; }
+.btn.btn-primary::after { content: ""; position: absolute; inset: -4px -6px; z-index: -1; pointer-events: none; background: url("/theme/btn-hover.png?v={{input.Version}}") center / 100% 100% no-repeat; opacity: 0; transform: scale(.94, .88); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.7,.2,1); }
+.btn.btn-primary:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]):not(.is-busy) { background-color: transparent; border-color: transparent; }
+.btn.btn-primary:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]):not(.is-busy)::after { opacity: 1; transform: none; }
+.btn.btn-primary:active:not(:disabled)::after { background-image: url("/theme/btn-pressed.png?v={{input.Version}}"); filter: brightness(.9); }
+.btn.btn-primary:is(:disabled, [aria-disabled="true"], .is-busy)::after { content: none; }
+.btn.btn-primary.btn-sm::after { inset: -3px -4px; }
 
 """);
         }

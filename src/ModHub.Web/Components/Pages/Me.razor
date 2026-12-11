@@ -15,7 +15,7 @@
         <h2 id="my-ratings">@L["Me.Ratings"]</h2>
         @if (_activity.Ratings.Count == 0)
         {
-            <p class="muted">@L["Me.NoRatings"]</p>
+            <div class="empty-state"><Icon Name="star" Size="40" /><p>@L["Me.NoRatings"]</p><a class="btn" href="/mods">@L["Me.BrowseMods"]</a></div>
         }
         else
         {
@@ -35,7 +35,7 @@
         <h2 id="my-comments">@L["Me.Comments"]</h2>
         @if (_activity.Comments.Count == 0)
         {
-            <p class="muted">@L["Me.NoComments"]</p>
+            <div class="empty-state"><Icon Name="message" Size="40" /><p>@L["Me.NoComments"]</p><a class="btn" href="/mods">@L["Me.BrowseMods"]</a></div>
         }
         else
         {

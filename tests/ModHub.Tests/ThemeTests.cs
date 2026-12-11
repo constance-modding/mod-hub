@@ -86,6 +86,27 @@ public class ThemeTests
         }
     }
 
+    [Fact]
+    public void BrushImage_DropsStrayIslandsAndCropsToMainShape()
+    {
+        using var bitmap = new SKBitmap(100, 50);
+        bitmap.Erase(SKColors.Transparent);
+        using (var canvas = new SKCanvas(bitmap))
+        using (var paint = new SKPaint { Color = SKColors.Purple })
+        {
+            canvas.DrawRect(10, 5, 70, 30, paint);
+            canvas.DrawRect(85, 40, 5, 5, paint);
+        }
+
+        using var source = SKImage.FromBitmap(bitmap);
+        var cleaned = BrushImage.KeepLargestShape(source.Encode(SKEncodedImageFormat.Png, 100).ToArray());
+
+        using var result = SKBitmap.Decode(cleaned);
+        Assert.Equal(70, result.Width);
+        Assert.Equal(30, result.Height);
+        Assert.Equal(255, result.GetPixel(35, 15).Alpha);
+    }
+
     private static SiteTheme Create(string directory) => new(
         new SitePaths(
             Options.Create(new SiteOptions { DataDirectory = Path.GetTempPath(), ThemeDirectory = directory }),

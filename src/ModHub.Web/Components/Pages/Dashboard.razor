@@ -16,9 +16,11 @@
 {
     @if (_rows.Count == 0)
     {
-        <section class="c-panel">
+        <div class="empty-state">
+            <Icon Name="inbox" Size="40" />
             <p>@L["Dashboard.None"]</p>
-        </section>
+            <a class="btn" href="https://github.com/constance-modding/mod-db">@L["Dashboard.HelpLink"]</a>
+        </div>
     }
     else
     {
@@ -29,7 +31,7 @@
                     <div class="dash-head">
                         <ModIcon Url="@row.Mod.IconUrl" Name="@row.Mod.Name" Size="48" />
                         <div class="grow">
-                            <h2><a href="/mods/@Uri.EscapeDataString(row.Mod.ModId)">@row.Mod.Name</a></h2>
+                            <h2><a class="dash-name" href="/mods/@Uri.EscapeDataString(row.Mod.ModId)">@row.Mod.Name</a></h2>
                             <div class="muted">
                                 <Stars Value="@row.Rating" Count="@row.RatingCount" />
                                 @(row.RatingCount > 0 ? Formatting.Rating(row.Rating) + " (" + row.RatingCount + ")" : L["Rating.None"].Value)
