@@ -33,6 +33,10 @@
         {
             <p class="muted">@L["Banned.ReadOnly"]</p>
         }
+        else if (_isAuthor)
+        {
+            <p class="muted">@L["Rating.OwnMod"]</p>
+        }
         else
         {
             <div class="rating-box">
@@ -170,6 +174,7 @@
 
     private ActingUser? _user;
     private bool _canModerate;
+    private bool _isAuthor;
     private bool _busy;
     private string? _busyKey;
     private int? _own;
@@ -196,6 +201,7 @@
     {
         _user = await Users.GetAsync();
         _canModerate = _user is not null && await Permissions.CanEditAsync(_user, ModId);
+        _isAuthor = _canModerate && await Permissions.IsRepoCollaboratorAsync(_user, ModId);
         _own = await Ratings.GetOwnAsync(_user, ModId);
         _summary = await Ratings.GetSummaryAsync(ModId);
         await Reload();

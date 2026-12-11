@@ -73,9 +73,9 @@ public sealed class RatingService(
             return Result.Fail(ServiceError.NotFound, "Mod not found.");
         }
 
-        if (await permissions.CanEditAsync(user, modId, ct))
+        if (await permissions.IsRepoCollaboratorAsync(user, modId, ct))
         {
-            return Result.Fail(ServiceError.Forbidden, "You cannot rate a mod you can edit.");
+            return Result.Fail(ServiceError.Forbidden, "You cannot rate your own mod.");
         }
 
         if (!limiter.TryAcquire(user!.Id, LimitBucket.Write))

@@ -12,6 +12,8 @@ public interface IModPermissionService
 {
     Task<bool> CanEditAsync(ActingUser? user, string modId, CancellationToken ct = default);
 
+    Task<bool> IsRepoCollaboratorAsync(ActingUser? user, string modId, CancellationToken ct = default);
+
     Task<IReadOnlyList<EditableMod>> EditableModsAsync(ActingUser user, CancellationToken ct = default);
 
     void Invalidate(int userId);
@@ -26,7 +28,13 @@ public sealed class ModPermissionService(
     private static readonly TimeSpan RepoTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan ListTtl = TimeSpan.FromMinutes(10);
 
-    public async Task<bool> CanEditAsync(ActingUser? user, string modId, CancellationToken ct = default)
+    public Task<bool> CanEditAsync(ActingUser? user, string modId, CancellationToken ct = default) =>
+        CheckAsync(user, modId, adminOverride: true, ct);
+
+    public Task<bool> IsRepoCollaboratorAsync(ActingUser? user, string modId, CancellationToken ct = default) =>
+        CheckAsync(user, modId, adminOverride: false, ct);
+
+    private async Task<bool> CheckAsync(ActingUser? user, string modId, bool adminOverride, CancellationToken ct)
     {
         if (user is null)
         {
@@ -46,7 +54,7 @@ public sealed class ModPermissionService(
             return false;
         }
 
-        if (user.IsAdmin || dbUser.IsAdmin)
+        if (adminOverride && (user.IsAdmin || dbUser.IsAdmin))
         {
             return true;
         }

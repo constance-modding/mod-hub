@@ -54,6 +54,16 @@ public class CommunityTests
     }
 
     [Fact]
+    public async Task Rating_AdminCanRateModsTheyDoNotAuthor()
+    {
+        using var env = NewEnv();
+        env.GitHub.Repos["Org/Repo"] = new GitHubRepoInfo("Org/Repo", false, false);
+        var admin = env.AddUser("boss", admin: true);
+
+        Assert.True((await env.Ratings.SetAsync(admin, "a.mod", 4)).IsSuccess);
+    }
+
+    [Fact]
     public async Task Rating_OutOfRangeIsRefused()
     {
         using var env = NewEnv();

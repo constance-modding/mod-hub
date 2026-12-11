@@ -192,6 +192,7 @@
   <data name="Rating.Label" xml:space="preserve"><value>Rated {0} out of 5 by {1} players</value></data>
   <data name="Rating.None" xml:space="preserve"><value>No ratings yet</value></data>
   <data name="Rating.NotRated" xml:space="preserve"><value>You have not rated this mod.</value></data>
+  <data name="Rating.OwnMod" xml:space="preserve"><value>You cannot rate your own mod.</value></data>
   <data name="Rating.Remove" xml:space="preserve"><value>Remove my rating</value></data>
   <data name="Rating.StarsOf" xml:space="preserve"><value>{0} out of 5</value></data>
   <data name="Rating.Title" xml:space="preserve"><value>Rating</value></data>
