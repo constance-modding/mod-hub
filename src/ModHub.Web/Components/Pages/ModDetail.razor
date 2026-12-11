@@ -1,0 +1,257 @@
+@page "/mods/{ModId}"
+@using ModDb.Models
+@inject IModPageService Pages
+@inject NavigationManager Nav
+@inject ModHub.Web.Permissions.IModPermissionService Permissions
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject ModHub.Web.Markdown.IMarkdownRenderer Markdown
+@inject Microsoft.Extensions.Options.IOptions<ModHub.Web.Options.SiteOptions> Site
+
+@if (_page is null)
+{
+    return;
+}
+
+<PageTitle>@_page.Name - @L["Site.Name"]</PageTitle>
+<HeadContent>
+    <meta name="description" content="@_description" />
+    <link rel="canonical" href="@_url" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="@L["Site.Name"]" />
+    <meta property="og:title" content="@_page.Name" />
+    <meta property="og:description" content="@_description" />
+    <meta property="og:url" content="@_url" />
+    @if (_image is not null)
+    {
+        <meta property="og:image" content="@_image" />
+    }
+    <meta name="twitter:card" content="@(_page.Banner is not null ? "summary_large_image" : "summary")" />
+    <meta name="twitter:title" content="@_page.Name" />
+    <meta name="twitter:description" content="@_description" />
+    @if (_image is not null)
+    {
+        <meta name="twitter:image" content="@_image" />
+    }
+</HeadContent>
+
+@if (_page.IsHidden || _page.IsRemoved)
+{
+    <div class="banner-notice" role="status">@L["Mod.HiddenNotice"]</div>
+}
+
+<article class="mod-detail">
+    @if (_page.Banner is { } banner)
+    {
+        <img class="mod-banner" src="@banner.Url" width="@banner.Width" height="@banner.Height" style="aspect-ratio:@banner.Width / @banner.Height" alt="" decoding="async" />
+    }
+
+    <header class="mod-header c-panel">
+        <ModIcon Url="@_page.IconUrl" Name="@_page.Name" Size="96" />
+        <div class="mod-header-main">
+            <h1>@_page.Name</h1>
+            <p class="muted">@L["Mod.By", _page.Author]</p>
+            <div class="mod-header-meta">
+                <Stars Value="@_page.RatingAverage" Count="@_page.RatingCount" />
+                <span>@(_page.RatingCount > 0 ? Formatting.Rating(_page.RatingAverage) + " (" + _page.RatingCount + ")" : L["Rating.None"].Value)</span>
+                <span>⭳ @Formatting.Compact(_page.Downloads) @L["Mod.Downloads"]</span>
+                @if (_page.LatestVersion is not null)
+                {
+                    <span>@L["Mod.Latest", _page.LatestVersion]</span>
+                }
+            </div>
+            @if (_page.Tags.Count > 0)
+            {
+                <ul class="tags">@foreach (var tag in _page.Tags) { <li><a href="/mods?tag=@Uri.EscapeDataString(tag)">@tag</a></li> }</ul>
+            }
+            <div class="mod-actions">
+                @if (_download is not null)
+                {
+                    <a class="btn btn-primary" href="@_download.Url" rel="nofollow">@L["Mod.Download"]</a>
+                }
+                <a class="btn" href="constance-mods://install/@Uri.EscapeDataString(_page.Id)" title="@L["Mod.OpenInManagerHint"]">@L["Mod.OpenInManager"]</a>
+                <a class="btn" href="@Formatting.GitHubUrl(_page.Repo)" rel="noopener">@L["Mod.GitHub"]</a>
+                @if (_canEdit)
+                {
+                    <a class="btn" href="/mods/@Uri.EscapeDataString(_page.Id)/edit">@L["Mod.Edit"]</a>
+                }
+            </div>
+            <p class="muted small">@L["Mod.OpenInManagerHint"]</p>
+        </div>
+    </header>
+
+    @if (_links.Count > 0)
+    {
+        <ul class="link-list" aria-label="@L["Mod.Links"]">
+            @foreach (var (label, url) in _links)
+            {
+                <li><a href="@url" rel="noopener nofollow">@label</a></li>
+            }
+        </ul>
+    }
+
+    @if (_page.Screenshots.Count > 0)
+    {
+        <section id="screenshots" aria-labelledby="shots-title">
+            <h2 id="shots-title">@L["Mod.Screenshots"]</h2>
+            <ul class="gallery">
+                @for (var i = 0; i < _page.Screenshots.Count; i++)
+                {
+                    var shot = _page.Screenshots[i];
+                    <li>
+                        <a href="@GalleryHref("shot-" + i)" aria-label="@L["Mod.OpenScreenshot", i + 1]">
+                            <img src="@shot.ThumbUrl" width="@shot.Width" height="@shot.Height" alt="@(shot.Caption ?? "")" loading="lazy" decoding="async" />
+                        </a>
+                    </li>
+                }
+            </ul>
+            @for (var i = 0; i < _page.Screenshots.Count; i++)
+            {
+                var shot = _page.Screenshots[i];
+                var prev = (i + _page.Screenshots.Count - 1) % _page.Screenshots.Count;
+                var next = (i + 1) % _page.Screenshots.Count;
+                <div class="lightbox" id="shot-@i" role="dialog" aria-label="@L["Mod.Screenshot", i + 1]">
+                    <a class="lightbox-close" href="@GalleryHref("screenshots")" aria-label="@L["Common.Close"]">×</a>
+                    @if (_page.Screenshots.Count > 1)
+                    {
+                        <a class="lightbox-nav prev" href="@GalleryHref("shot-" + prev)" aria-label="@L["Common.Previous"]">‹</a>
+                        <a class="lightbox-nav next" href="@GalleryHref("shot-" + next)" aria-label="@L["Common.Next"]">›</a>
+                    }
+                    <figure>
+                        <img src="@shot.Url" width="@shot.Width" height="@shot.Height" alt="@(shot.Caption ?? "")" loading="lazy" decoding="async" />
+                        @if (!string.IsNullOrWhiteSpace(shot.Caption))
+                        {
+                            <figcaption>@shot.Caption</figcaption>
+                        }
+                    </figure>
+                </div>
+            }
+        </section>
+    }
+
+    <section aria-labelledby="desc-title">
+        <h2 id="desc-title">@L["Mod.Description"]</h2>
+        <div class="c-card markdown">
+            @if (!string.IsNullOrWhiteSpace(_page.DescriptionMarkdown))
+            {
+                @((MarkupString)Markdown.Render(_page.DescriptionMarkdown))
+            }
+            else if (!string.IsNullOrWhiteSpace(_page.DatabaseDescription))
+            {
+                <p>@_page.DatabaseDescription</p>
+            }
+            else
+            {
+                <p class="muted">@L["Mod.NoDescription"]</p>
+            }
+        </div>
+    </section>
+
+    @if (_versions.Count > 0)
+    {
+        <section aria-labelledby="versions-title">
+            <h2 id="versions-title">@L["Mod.Versions"]</h2>
+            <div class="table-wrap c-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>@L["Mod.Version"]</th>
+                            <th>@L["Mod.GameVersion"]</th>
+                            <th>@L["Mod.Dependencies"]</th>
+                            <th>@L["Mod.Date"]</th>
+                            <th>@L["Mod.Size"]</th>
+                            <th><span class="sr-only">@L["Mod.Download"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var version in _versions)
+                        {
+                            <tr>
+                                <td>@version.Version</td>
+                                <td>@(version.GameVersion ?? "-")</td>
+                                <td>
+                                    @if (version.Dependencies.Count == 0)
+                                    {
+                                        <span class="muted">-</span>
+                                    }
+                                    else
+                                    {
+                                        <ul class="dep-list">
+                                            @foreach (var dependency in version.Dependencies)
+                                            {
+                                                <li>
+                                                    @if (dependency.Key == "bepinex")
+                                                    {
+                                                        <span>BepInEx</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="/mods/@Uri.EscapeDataString(dependency.Key)">@DependencyName(dependency.Key)</a>
+                                                    }
+                                                    <span class="muted">@dependency.Value</span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                </td>
+                                <td>@Formatting.Date(version.PublishedAt)</td>
+                                <td>@Formatting.Size(version.Size)</td>
+                                <td><a href="@version.Url" rel="nofollow">@L["Mod.DownloadShort"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <ModCommunity ModId="@_page.Id" @rendermode="InteractiveServer" />
+</article>
+
+@code {
+    [Parameter] public string ModId { get; set; } = "";
+    private ModPageView? _page;
+    private bool _canEdit;
+    private string _description = "";
+    private string _url = "";
+    private string? _image;
+    private DatabaseModVersion? _download;
+    private List<DatabaseModVersion> _versions = [];
+    private List<(string Label, string Url)> _links = [];
+    private Dictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = await Users.GetAsync();
+        _page = await Pages.GetAsync(ModId, includeNonPublic: user?.IsAdmin == true);
+        if (_page is null)
+        {
+            Nav.NotFound();
+            return;
+        }
+
+        _names = _page.DatabaseMod is { } dbMod && dbMod.Versions.Any(v => v.Dependencies.Count > 0)
+            ? (await Pages.ListAsync()).ToDictionary(m => m.Id, m => m.Name, StringComparer.OrdinalIgnoreCase)
+            : new(StringComparer.OrdinalIgnoreCase);
+        _canEdit = user is not null && await Permissions.CanEditAsync(user, ModId);
+        var baseUrl = Site.Value.BaseUrl.TrimEnd('/');
+        _url = baseUrl + "/mods/" + Uri.EscapeDataString(_page.Id);
+        var summary = _page.Summary ?? _page.DatabaseDescription ?? "";
+        _description = summary.Length > 200 ? summary[..200] : summary;
+        var image = _page.Banner?.Url ?? _page.IconUrl;
+        _image = image is null ? null : image.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? image : baseUrl + image;
+        _versions = _page.DatabaseMod?.Versions.OrderByDescending(v => v.PublishedAt).ToList() ?? [];
+        _download = _versions.FirstOrDefault(v => v.Version == _page.LatestVersion) ?? _versions.FirstOrDefault();
+        _links = new[]
+        {
+            (L["Link.Website"].Value, _page.Links.Website),
+            (L["Link.Discord"].Value, _page.Links.Discord),
+            (L["Link.Wiki"].Value, _page.Links.Wiki),
+            (L["Link.Issues"].Value, _page.Links.Issues),
+            (L["Link.Nexus"].Value, _page.Links.Nexus),
+        }.Where(l => !string.IsNullOrWhiteSpace(l.Item2)).Select(l => (l.Item1, l.Item2!)).ToList();
+    }
+
+    private string DependencyName(string id) => _names.TryGetValue(id, out var name) ? name : id;
+
+    private string GalleryHref(string anchor) => "/mods/" + Uri.EscapeDataString(ModId) + "#" + anchor;
+}

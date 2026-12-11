@@ -1,0 +1,363 @@
+@using ModHub.Web.Community
+@using ModHub.Web.Data.Entities
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject IRatingService Ratings
+@inject ICommentService Comments
+@inject IReportService Reports
+@inject ModHub.Web.Permissions.IModPermissionService Permissions
+@inject ToastService Toasts
+@inject ILogger<ModCommunity> Log
+@inject DialogService Dialogs
+@inject Microsoft.Extensions.Options.IOptions<ModHub.Web.Options.GitHubOptions> GitHub
+
+<InteractiveHost />
+
+<section id="rating" aria-labelledby="rating-title">
+    <h2 id="rating-title">@L["Rating.Title"]</h2>
+    <div class="c-card rating-box">
+        @if (_user is null)
+        {
+            <p>@LoginPrompt()</p>
+        }
+        else if (_user.IsBanned)
+        {
+            <p class="muted">@L["Banned.ReadOnly"]</p>
+        }
+        else
+        {
+            <div class="rating-input" role="radiogroup" aria-label="@L["Rating.Yours"]">
+                @for (var star = 1; star <= 5; star++)
+                {
+                    var value = star;
+                    <button type="button" class="star-btn @(_own >= value ? "on" : "")" role="radio" aria-checked="@(_own == value ? "true" : "false")" aria-label="@L["Rating.StarsOf", value]" disabled="@_busy" @onclick="() => Rate(value)">★</button>
+                }
+            </div>
+            <span class="muted">@(_own is int own ? L["Rating.YourValue", own].Value : L["Rating.NotRated"].Value)</span>
+            @if (_own is not null)
+            {
+                <button type="button" class="btn btn-ghost" disabled="@(_busy)" @onclick="RemoveRating">@L["Rating.Remove"]</button>
+            }
+        }
+    </div>
+</section>
+
+<section id="comments" aria-labelledby="comments-title">
+    <div class="section-head">
+        <h2 id="comments-title">@L["Comments.Title"]</h2>
+        @if (_user is { IsBanned: false })
+        {
+            <button type="button" class="btn" @onclick="() => StartReport(null)">@L["Report.Page"]</button>
+        }
+    </div>
+
+    @if (_reporting is not null)
+    {
+        <div class="c-card report-form" role="group" aria-label="@L["Report.Title"]">
+            <label class="field">
+                <span>@(_reportCommentId is null ? L["Report.Page"] : L["Report.Comment"])</span>
+                <textarea @bind="_reportReason" @bind:event="oninput" rows="3" maxlength="500" placeholder="@L["Report.Placeholder"]"></textarea>
+            </label>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="SendReport">@L["Report.Send"]</button>
+                <button type="button" class="btn btn-ghost" @onclick="CancelReport">@L["Common.Cancel"]</button>
+            </div>
+        </div>
+    }
+
+    @if (_user is { IsBanned: false })
+    {
+        <div class="c-card composer">
+            <label class="field">
+                <span>@L["Comments.Add"]</span>
+                <textarea @bind="_newBody" @bind:event="oninput" rows="3" maxlength="@CommentService.MaxBody" placeholder="@L["Comments.Placeholder"]"></textarea>
+            </label>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_newBody))" @onclick="PostComment">@L["Comments.Post"]</button>
+                <span class="muted small">@L["Comments.Markdown"]</span>
+            </div>
+        </div>
+    }
+    else if (_user is null)
+    {
+        <p>@LoginPrompt()</p>
+    }
+
+    @if (_comments is null)
+    {
+        <p class="muted">@L["Common.Loading"]</p>
+    }
+    else if (_comments.Count == 0)
+    {
+        <p class="muted">@L["Comments.Empty"]</p>
+    }
+    else
+    {
+        <ul class="comment-list">
+            @foreach (var comment in _comments)
+            {
+                @RenderComment(comment)
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string ModId { get; set; } = "";
+
+    private ActingUser? _user;
+    private bool _canModerate;
+    private bool _busy;
+    private int? _own;
+    private IReadOnlyList<CommentView>? _comments;
+    private string _newBody = "";
+    private int? _replyTo;
+    private string _replyBody = "";
+    private int? _editing;
+    private string _editBody = "";
+    private string? _reporting;
+    private int? _reportCommentId;
+    private string _reportReason = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await Users.GetAsync();
+        _canModerate = _user is not null && await Permissions.CanEditAsync(_user, ModId);
+        _own = await Ratings.GetOwnAsync(_user, ModId);
+        await Reload();
+    }
+
+    private RenderFragment LoginPrompt() => GitHub.Value.IsConfigured
+        ? @<text>@L["Auth.LoginToParticipate"] <a href="/auth/login?returnUrl=@Uri.EscapeDataString("/mods/" + ModId)" data-enhance-nav="false">@L["Nav.Login"]</a></text>
+        : @<text>@L["Nav.LoginDisabled"]</text>;
+
+    private async Task Reload() => _comments = await Comments.ListAsync(ModId, _user);
+
+    private async Task<bool> Run(Func<Task<Result>> action, string? successKey = null)
+    {
+        if (_busy)
+        {
+            return false;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await action();
+            if (!result.IsSuccess)
+            {
+                Toasts.Error(L["Toast.Error"], L.Text(result));
+                return false;
+            }
+
+            if (successKey is not null)
+            {
+                Toasts.Success(L[successKey], "");
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogError(ex, "Unhandled error in interactive action.");
+            Toasts.Error(L["Toast.Error"], L["Toast.Unexpected"]);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task Rate(int stars)
+    {
+        if (_own == stars)
+        {
+            await RemoveRating();
+            return;
+        }
+
+        if (await Run(() => Ratings.SetAsync(_user, ModId, stars), "Toast.Rated"))
+        {
+            _own = stars;
+        }
+    }
+
+    private async Task RemoveRating()
+    {
+        if (await Run(() => Ratings.RemoveAsync(_user, ModId), "Toast.RatingRemoved"))
+        {
+            _own = null;
+        }
+    }
+
+    private async Task PostComment()
+    {
+        if (await Run(async () => (await Comments.CreateAsync(_user, ModId, _newBody)) as Result, "Toast.CommentPosted"))
+        {
+            _newBody = "";
+            await Reload();
+        }
+    }
+
+    private async Task PostReply(int parentId)
+    {
+        if (await Run(async () => (await Comments.CreateAsync(_user, ModId, _replyBody, parentId)) as Result, "Toast.CommentPosted"))
+        {
+            _replyTo = null;
+            _replyBody = "";
+            await Reload();
+        }
+    }
+
+    private async Task SaveEdit(int id)
+    {
+        if (await Run(() => Comments.EditAsync(_user, id, _editBody), "Toast.CommentSaved"))
+        {
+            _editing = null;
+            await Reload();
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        if (await Dialogs.AskAsync(L, L["Comment.DeleteTitle"], L["Comment.DeleteText"]) && await Run(() => Comments.DeleteOwnAsync(_user, id), "Toast.CommentDeleted"))
+        {
+            await Reload();
+        }
+    }
+
+    private async Task Hide(CommentView comment)
+    {
+        if (await Run(() => Comments.SetHiddenAsync(_user, comment.Id, comment.State == CommentState.Visible), "Toast.CommentUpdated"))
+        {
+            await Reload();
+        }
+    }
+
+    private async Task Pin(CommentView comment)
+    {
+        if (await Run(() => Comments.SetPinnedAsync(_user, comment.Id, !comment.IsPinned), "Toast.CommentUpdated"))
+        {
+            await Reload();
+        }
+    }
+
+    private void StartReport(int? commentId)
+    {
+        _reporting = "open";
+        _reportCommentId = commentId;
+        _reportReason = "";
+    }
+
+    private void CancelReport() => _reporting = null;
+
+    private async Task SendReport()
+    {
+        if (await Run(() => _reportCommentId is { } id
+            ? Reports.ReportCommentAsync(_user, id, _reportReason)
+            : Reports.ReportPageAsync(_user, ModId, _reportReason), "Toast.Reported"))
+        {
+            _reporting = null;
+        }
+    }
+
+    private void StartReply(int id)
+    {
+        _replyTo = id;
+        _replyBody = "";
+        _editing = null;
+    }
+
+    private void StartEdit(CommentView comment)
+    {
+        _editing = comment.Id;
+        _editBody = comment.BodyMarkdown ?? "";
+        _replyTo = null;
+    }
+
+    private RenderFragment RenderComment(CommentView c) => @<li class="comment @(c.IsPinned ? "is-pinned" : "") @(c.ParentId is not null ? "is-reply" : "")" id="comment-@c.Id">
+        <div class="comment-head">
+            @if (!string.IsNullOrEmpty(c.AvatarUrl))
+            {
+                <img class="avatar" src="@c.AvatarUrl" width="32" height="32" alt="" loading="lazy" />
+            }
+            <a class="comment-author" href="https://github.com/@c.Login" rel="noopener nofollow">@c.Login</a>
+            @if (c.IsModAuthor)
+            {
+                <BbBadge>@L["Comment.ModAuthor"]</BbBadge>
+            }
+            @if (c.IsPinned)
+            {
+                <BbBadge Variant="BadgeVariant.Secondary">@L["Comment.Pinned"]</BbBadge>
+            }
+            @if (c.State is CommentState.HiddenByAdmin or CommentState.HiddenByModAuthor)
+            {
+                <BbBadge Variant="BadgeVariant.Warning">@L["Comment.Hidden"]</BbBadge>
+            }
+            <time class="muted small" datetime="@c.CreatedAt.ToString("O")">@Formatting.DateTime(c.CreatedAt)</time>
+            @if (c.EditedAt is not null)
+            {
+                <span class="muted small">(@L["Comment.Edited"])</span>
+            }
+        </div>
+        @if (_editing == c.Id)
+        {
+            <textarea @bind="_editBody" @bind:event="oninput" rows="3" maxlength="@CommentService.MaxBody" aria-label="@L["Comment.Edit"]"></textarea>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="() => SaveEdit(c.Id)">@L["Common.Save"]</button>
+                <button type="button" class="btn btn-ghost" @onclick="() => _editing = null">@L["Common.Cancel"]</button>
+            </div>
+        }
+        else if (c.BodyHtml is not null)
+        {
+            <div class="markdown comment-body @(c.State != CommentState.Visible ? "dim" : "")">@((MarkupString)c.BodyHtml)</div>
+        }
+        else
+        {
+            <p class="muted">@(c.State == CommentState.Deleted ? L["Comment.DeletedNotice"] : L["Comment.HiddenNotice"])</p>
+        }
+        @if (_user is { IsBanned: false } && _editing != c.Id)
+        {
+            <div class="comment-actions">
+                @if (c.ParentId is null)
+                {
+                    <button type="button" class="linklike" @onclick="() => StartReply(c.Id)">@L["Comment.Reply"]</button>
+                }
+                @if (c.UserId == _user.Id && c.BodyMarkdown is not null && c.State != CommentState.Deleted)
+                {
+                    <button type="button" class="linklike" @onclick="() => StartEdit(c)">@L["Comment.Edit"]</button>
+                    <button type="button" class="linklike" @onclick="() => Delete(c.Id)">@L["Comment.Delete"]</button>
+                }
+                @if (_canModerate)
+                {
+                    <button type="button" class="linklike" @onclick="() => Hide(c)">@(c.State == CommentState.Visible ? L["Comment.Hide"] : L["Comment.Unhide"])</button>
+                    @if (c.ParentId is null)
+                    {
+                        <button type="button" class="linklike" @onclick="() => Pin(c)">@(c.IsPinned ? L["Comment.Unpin"] : L["Comment.Pin"])</button>
+                    }
+                }
+                @if (c.UserId != _user.Id)
+                {
+                    <button type="button" class="linklike" @onclick="() => StartReport(c.Id)">@L["Comment.Report"]</button>
+                }
+            </div>
+        }
+        @if (_replyTo == c.Id)
+        {
+            <textarea @bind="_replyBody" @bind:event="oninput" rows="2" maxlength="@CommentService.MaxBody" aria-label="@L["Comment.Reply"]" placeholder="@L["Comments.Placeholder"]"></textarea>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_replyBody))" @onclick="() => PostReply(c.Id)">@L["Comments.Post"]</button>
+                <button type="button" class="btn btn-ghost" @onclick="() => _replyTo = null">@L["Common.Cancel"]</button>
+            </div>
+        }
+        @if (c.Replies.Count > 0)
+        {
+            <ul class="comment-list replies">
+                @foreach (var reply in c.Replies)
+                {
+                    @RenderComment(reply)
+                }
+            </ul>
+        }
+    </li>;
+}

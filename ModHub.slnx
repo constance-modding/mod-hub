@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ModHub.Web/ModHub.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModHub.Tests/ModHub.Tests.csproj" />
+  </Folder>
+</Solution>

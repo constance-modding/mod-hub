@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Admin.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Admin.AuditPage" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Admin.Ban" xml:space="preserve"><value>Bannir</value></data>
+  <data name="Admin.BanAuthor" xml:space="preserve"><value>Bannir {0}</value></data>
+  <data name="Admin.BanText" xml:space="preserve"><value>{0} ne pourra plus commenter, noter ni modifier de pages.</value></data>
+  <data name="Admin.BanTitle" xml:space="preserve"><value>Bannir cet utilisateur ?</value></data>
+  <data name="Admin.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Admin.Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="Admin.ForbiddenText" xml:space="preserve"><value>Cette zone est réservée aux administrateurs.</value></data>
+  <data name="Admin.HiddenInDb" xml:space="preserve"><value>Masqué dans la base</value></data>
+  <data name="Admin.Hide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="Admin.HideComment" xml:space="preserve"><value>Masquer le commentaire</value></data>
+  <data name="Admin.HidePage" xml:space="preserve"><value>Masquer la page</value></data>
+  <data name="Admin.IsAdmin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Admin.IsBanned" xml:space="preserve"><value>Banni</value></data>
+  <data name="Admin.LastSeen" xml:space="preserve"><value>Vu pour la dernière fois {0}</value></data>
+  <data name="Admin.LastSync" xml:space="preserve"><value>Dernière synchronisation : {0}</value></data>
+  <data name="Admin.NoReports" xml:space="preserve"><value>Aucun signalement ouvert.</value></data>
+  <data name="Admin.NoSyncYet" xml:space="preserve"><value>Aucune synchronisation depuis le démarrage du serveur.</value></data>
+  <data name="Admin.Removed" xml:space="preserve"><value>Retiré</value></data>
+  <data name="Admin.ReportComment" xml:space="preserve"><value>Signalement de commentaire</value></data>
+  <data name="Admin.ReportPage" xml:space="preserve"><value>Signalement de page</value></data>
+  <data name="Admin.ReportedBy" xml:space="preserve"><value>signalé par {0}</value></data>
+  <data name="Admin.Resolve" xml:space="preserve"><value>Résoudre</value></data>
+  <data name="Admin.SearchUsers" xml:space="preserve"><value>Rechercher un utilisateur</value></data>
+  <data name="Admin.SyncFailed" xml:space="preserve"><value>échec : {0}</value></data>
+  <data name="Admin.SyncNotModified" xml:space="preserve"><value>base inchangée</value></data>
+  <data name="Admin.SyncNow" xml:space="preserve"><value>Synchroniser maintenant</value></data>
+  <data name="Admin.SyncOk" xml:space="preserve"><value>{0} mis à jour, {1} retiré(s)</value></data>
+  <data name="Admin.Tab.Audit" xml:space="preserve"><value>Journal d'audit</value></data>
+  <data name="Admin.Tab.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Admin.Tab.Reports" xml:space="preserve"><value>Signalements</value></data>
+  <data name="Admin.Tab.Sync" xml:space="preserve"><value>Synchronisation</value></data>
+  <data name="Admin.Tab.Users" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="Admin.Target" xml:space="preserve"><value>Cible</value></data>
+  <data name="Admin.Title" xml:space="preserve"><value>Administration</value></data>
+  <data name="Admin.Unban" xml:space="preserve"><value>Débannir</value></data>
+  <data name="Admin.Unhide" xml:space="preserve"><value>Réafficher</value></data>
+  <data name="Admin.User" xml:space="preserve"><value>Utilisateur</value></data>
+  <data name="Auth.LoginToParticipate" xml:space="preserve"><value>Connectez-vous avec GitHub pour noter et commenter.</value></data>
+  <data name="Banned.Notice" xml:space="preserve"><value>Votre compte est banni : le site est en lecture seule pour vous.</value></data>
+  <data name="Banned.ReadOnly" xml:space="preserve"><value>Votre compte est banni et ne peut pas participer.</value></data>
+  <data name="Comment.Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Comment.DeleteText" xml:space="preserve"><value>Ce commentaire sera supprimé.</value></data>
+  <data name="Comment.DeleteTitle" xml:space="preserve"><value>Supprimer le commentaire ?</value></data>
+  <data name="Comment.DeletedNotice" xml:space="preserve"><value>Ce commentaire a été supprimé.</value></data>
+  <data name="Comment.Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Comment.Edited" xml:space="preserve"><value>modifié</value></data>
+  <data name="Comment.Hidden" xml:space="preserve"><value>Masqué</value></data>
+  <data name="Comment.HiddenNotice" xml:space="preserve"><value>Ce commentaire a été masqué par un modérateur.</value></data>
+  <data name="Comment.Hide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="Comment.ModAuthor" xml:space="preserve"><value>Auteur du mod</value></data>
+  <data name="Comment.Pin" xml:space="preserve"><value>Épingler</value></data>
+  <data name="Comment.Pinned" xml:space="preserve"><value>Épinglé</value></data>
+  <data name="Comment.Reply" xml:space="preserve"><value>Répondre</value></data>
+  <data name="Comment.Report" xml:space="preserve"><value>Signaler</value></data>
+  <data name="Comment.Unhide" xml:space="preserve"><value>Réafficher</value></data>
+  <data name="Comment.Unpin" xml:space="preserve"><value>Désépingler</value></data>
+  <data name="Comments.Add" xml:space="preserve"><value>Ajouter un commentaire</value></data>
+  <data name="Comments.Empty" xml:space="preserve"><value>Aucun commentaire pour le moment.</value></data>
+  <data name="Comments.Markdown" xml:space="preserve"><value>Markdown pris en charge</value></data>
+  <data name="Comments.Placeholder" xml:space="preserve"><value>Écrivez quelque chose d'utile...</value></data>
+  <data name="Comments.Post" xml:space="preserve"><value>Publier</value></data>
+  <data name="Comments.Title" xml:space="preserve"><value>Commentaires</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>Confirmer</value></data>
+  <data name="Common.Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Chargement...</value></data>
+  <data name="Common.Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Common.Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Dashboard.CommentCount" xml:space="preserve"><value>{0} commentaires</value></data>
+  <data name="Dashboard.HelpLink" xml:space="preserve"><value>Lire le guide de mod-db</value></data>
+  <data name="Dashboard.HelpText" xml:space="preserve"><value>Les mods sont référencés via le dépôt mod-db sur GitHub. Ouvrez une pull request pour ajouter votre mod ; une fois fusionnée et synchronisée, vous pourrez modifier sa page ici si vous avez un accès en écriture à son dépôt.</value></data>
+  <data name="Dashboard.HelpTitle" xml:space="preserve"><value>Comment faire référencer votre mod</value></data>
+  <data name="Dashboard.Hidden" xml:space="preserve"><value>Masquée</value></data>
+  <data name="Dashboard.None" xml:space="preserve"><value>Vous n'avez pas encore de page de mod à modifier.</value></data>
+  <data name="Dashboard.Recent" xml:space="preserve"><value>Derniers commentaires</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Tableau de bord développeur</value></data>
+  <data name="Edit.AddScreenshots" xml:space="preserve"><value>Ajouter des captures</value></data>
+  <data name="Edit.Back" xml:space="preserve"><value>Retour à la page du mod</value></data>
+  <data name="Edit.Banner" xml:space="preserve"><value>Bannière</value></data>
+  <data name="Edit.Caption" xml:space="preserve"><value>Légende</value></data>
+  <data name="Edit.ChooseBanner" xml:space="preserve"><value>Choisir une bannière</value></data>
+  <data name="Edit.Content" xml:space="preserve"><value>Contenu</value></data>
+  <data name="Edit.DeleteShotText" xml:space="preserve"><value>Cette capture sera supprimée.</value></data>
+  <data name="Edit.DeleteShotTitle" xml:space="preserve"><value>Supprimer la capture ?</value></data>
+  <data name="Edit.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Edit.Forbidden" xml:space="preserve"><value>Accès refusé</value></data>
+  <data name="Edit.ForbiddenText" xml:space="preserve"><value>Vous devez avoir un accès en écriture au dépôt de ce mod pour modifier sa page.</value></data>
+  <data name="Edit.Heading" xml:space="preserve"><value>Modifier {0}</value></data>
+  <data name="Edit.ImageHint" xml:space="preserve"><value>PNG, JPEG, WebP ou GIF, jusqu'à {0}.</value></data>
+  <data name="Edit.MarkdownHint" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Edit.MoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="Edit.MoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="Edit.Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="Edit.RemoveBanner" xml:space="preserve"><value>Retirer la bannière</value></data>
+  <data name="Edit.Screenshots" xml:space="preserve"><value>Captures d'écran</value></data>
+  <data name="Edit.Summary" xml:space="preserve"><value>Résumé</value></data>
+  <data name="Edit.Title" xml:space="preserve"><value>Modifier la page du mod</value></data>
+  <data name="Edit.TooLarge" xml:space="preserve"><value>{0} est trop volumineux.</value></data>
+  <data name="Edit.TooManyFiles" xml:space="preserve"><value>Vous pouvez sélectionner au plus {0} fichiers à la fois.</value></data>
+  <data name="Edit.Uploading" xml:space="preserve"><value>Envoi {0} / {1}</value></data>
+  <data name="Error.AccountTooNew" xml:space="preserve"><value>Votre compte GitHub est trop récent pour participer.</value></data>
+  <data name="Error.Banned" xml:space="preserve"><value>Votre compte est banni.</value></data>
+  <data name="Error.Conflict" xml:space="preserve"><value>Conflit avec l'état actuel, veuillez recharger.</value></data>
+  <data name="Error.Forbidden" xml:space="preserve"><value>Vous n'avez pas le droit de faire cela.</value></data>
+  <data name="Error.Invalid" xml:space="preserve"><value>Saisie invalide.</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>Introuvable.</value></data>
+  <data name="Error.RateLimited" xml:space="preserve"><value>Trop d'actions, veuillez ralentir.</value></data>
+  <data name="Error.Unauthenticated" xml:space="preserve"><value>Veuillez d'abord vous connecter.</value></data>
+  <data name="Footer.Credit" xml:space="preserve"><value>Constance et ses visuels appartiennent à leurs développeurs, utilisés avec permission, sans but commercial.</value></data>
+  <data name="Footer.Manager" xml:space="preserve"><value>Gestionnaire de mods</value></data>
+  <data name="Footer.ModDb" xml:space="preserve"><value>mod-db</value></data>
+  <data name="Footer.Org" xml:space="preserve"><value>Organisation GitHub</value></data>
+  <data name="Home.Browse" xml:space="preserve"><value>Parcourir les mods</value></data>
+  <data name="Home.Empty" xml:space="preserve"><value>Aucun mod synchronisé pour le moment.</value></data>
+  <data name="Home.Featured" xml:space="preserve"><value>À l'honneur</value></data>
+  <data name="Home.GetManager" xml:space="preserve"><value>Obtenir le gestionnaire de mods</value></data>
+  <data name="Home.Pitch" xml:space="preserve"><value>Découvrez, installez et notez les mods de la communauté pour Constance. Le gestionnaire de mods s'occupe des installations, mises à jour et dépendances.</value></data>
+  <data name="Home.Popular" xml:space="preserve"><value>Les plus téléchargés</value></data>
+  <data name="Home.Recent" xml:space="preserve"><value>Mis à jour récemment</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Mods communautaires pour Constance</value></data>
+  <data name="Layout.Footer" xml:space="preserve"><value>Pied de page</value></data>
+  <data name="Layout.Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="Layout.Navigation" xml:space="preserve"><value>Navigation principale</value></data>
+  <data name="Layout.Skip" xml:space="preserve"><value>Aller au contenu</value></data>
+  <data name="Link.Discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="Link.Issues" xml:space="preserve"><value>Tickets</value></data>
+  <data name="Link.Nexus" xml:space="preserve"><value>Nexus Mods</value></data>
+  <data name="Link.Website" xml:space="preserve"><value>Site web</value></data>
+  <data name="Link.Wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Me.Comments" xml:space="preserve"><value>Mes commentaires</value></data>
+  <data name="Me.NoComments" xml:space="preserve"><value>Vous n'avez pas encore commenté.</value></data>
+  <data name="Me.NoRatings" xml:space="preserve"><value>Vous n'avez noté aucun mod.</value></data>
+  <data name="Me.Ratings" xml:space="preserve"><value>Mes notes</value></data>
+  <data name="Me.Title" xml:space="preserve"><value>Mon activité</value></data>
+  <data name="Mod.By" xml:space="preserve"><value>par {0}</value></data>
+  <data name="Mod.Date" xml:space="preserve"><value>Publié</value></data>
+  <data name="Mod.Dependencies" xml:space="preserve"><value>Dépendances</value></data>
+  <data name="Mod.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Mod.Download" xml:space="preserve"><value>Télécharger le dernier zip</value></data>
+  <data name="Mod.DownloadShort" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="Mod.Downloads" xml:space="preserve"><value>téléchargements</value></data>
+  <data name="Mod.Edit" xml:space="preserve"><value>Modifier la page</value></data>
+  <data name="Mod.GameVersion" xml:space="preserve"><value>Version du jeu</value></data>
+  <data name="Mod.GitHub" xml:space="preserve"><value>Dépôt GitHub</value></data>
+  <data name="Mod.HiddenNotice" xml:space="preserve"><value>Cette page est masquée ou retirée. Seuls les administrateurs peuvent la voir.</value></data>
+  <data name="Mod.Latest" xml:space="preserve"><value>Dernière : v{0}</value></data>
+  <data name="Mod.Links" xml:space="preserve"><value>Liens</value></data>
+  <data name="Mod.NoDescription" xml:space="preserve"><value>Pas encore de description.</value></data>
+  <data name="Mod.OpenInManager" xml:space="preserve"><value>Ouvrir dans le gestionnaire</value></data>
+  <data name="Mod.OpenInManagerHint" xml:space="preserve"><value>Nécessite que Constance Mod Manager soit installé.</value></data>
+  <data name="Mod.OpenScreenshot" xml:space="preserve"><value>Ouvrir la capture {0}</value></data>
+  <data name="Mod.Screenshot" xml:space="preserve"><value>Capture {0}</value></data>
+  <data name="Mod.Screenshots" xml:space="preserve"><value>Captures d'écran</value></data>
+  <data name="Mod.Size" xml:space="preserve"><value>Taille</value></data>
+  <data name="Mod.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Mod.Versions" xml:space="preserve"><value>Versions</value></data>
+  <data name="Mods.AllTags" xml:space="preserve"><value>Tous les tags</value></data>
+  <data name="Mods.Apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="Mods.Count" xml:space="preserve"><value>{0} mods</value></data>
+  <data name="Mods.NoResults" xml:space="preserve"><value>Aucun mod ne correspond à vos filtres.</value></data>
+  <data name="Mods.Search" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Mods.SearchPlaceholder" xml:space="preserve"><value>Nom, auteur ou résumé</value></data>
+  <data name="Mods.Sort" xml:space="preserve"><value>Trier par</value></data>
+  <data name="Mods.Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Mods.Title" xml:space="preserve"><value>Mods</value></data>
+  <data name="Nav.Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Nav.Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Nav.Login" xml:space="preserve"><value>Connexion GitHub</value></data>
+  <data name="Nav.LoginDisabled" xml:space="preserve"><value>La connexion est désactivée (application GitHub OAuth non configurée).</value></data>
+  <data name="Nav.LoginDisabledShort" xml:space="preserve"><value>Connexion désactivée</value></data>
+  <data name="Nav.Logout" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>Mon activité</value></data>
+  <data name="Nav.Mods" xml:space="preserve"><value>Mods</value></data>
+  <data name="NotFound.Browse" xml:space="preserve"><value>Parcourir les mods</value></data>
+  <data name="NotFound.Text" xml:space="preserve"><value>Cette page n'existe pas, ou n'est pas publique.</value></data>
+  <data name="NotFound.Title" xml:space="preserve"><value>Page introuvable</value></data>
+  <data name="Pager.Label" xml:space="preserve"><value>Pagination</value></data>
+  <data name="Pager.Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Pager.Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Pager.Status" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="Rating.Label" xml:space="preserve"><value>Noté {0} sur 5 par {1} joueurs</value></data>
+  <data name="Rating.None" xml:space="preserve"><value>Pas encore de note</value></data>
+  <data name="Rating.NotRated" xml:space="preserve"><value>Vous n'avez pas noté ce mod.</value></data>
+  <data name="Rating.Remove" xml:space="preserve"><value>Retirer ma note</value></data>
+  <data name="Rating.StarsOf" xml:space="preserve"><value>{0} sur 5</value></data>
+  <data name="Rating.Title" xml:space="preserve"><value>Note</value></data>
+  <data name="Rating.YourValue" xml:space="preserve"><value>Votre note : {0} / 5</value></data>
+  <data name="Rating.Yours" xml:space="preserve"><value>Votre note</value></data>
+  <data name="Report.Comment" xml:space="preserve"><value>Signaler ce commentaire</value></data>
+  <data name="Report.Page" xml:space="preserve"><value>Signaler cette page</value></data>
+  <data name="Report.Placeholder" xml:space="preserve"><value>Quel est le problème ?</value></data>
+  <data name="Report.Send" xml:space="preserve"><value>Envoyer le signalement</value></data>
+  <data name="Report.Title" xml:space="preserve"><value>Signalement</value></data>
+  <data name="Site.Name" xml:space="preserve"><value>Constance Mods</value></data>
+  <data name="Sort.Downloads" xml:space="preserve"><value>Téléchargements</value></data>
+  <data name="Sort.Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Sort.Rating" xml:space="preserve"><value>Note</value></data>
+  <data name="Sort.Updated" xml:space="preserve"><value>Dernière mise à jour</value></data>
+  <data name="Toast.BannerRemoved" xml:space="preserve"><value>Bannière retirée</value></data>
+  <data name="Toast.BannerSaved" xml:space="preserve"><value>Bannière enregistrée</value></data>
+  <data name="Toast.CaptionSaved" xml:space="preserve"><value>Légende enregistrée</value></data>
+  <data name="Toast.CommentDeleted" xml:space="preserve"><value>Commentaire supprimé</value></data>
+  <data name="Toast.CommentPosted" xml:space="preserve"><value>Commentaire publié</value></data>
+  <data name="Toast.CommentSaved" xml:space="preserve"><value>Commentaire enregistré</value></data>
+  <data name="Toast.CommentUpdated" xml:space="preserve"><value>Commentaire mis à jour</value></data>
+  <data name="Toast.Error" xml:space="preserve"><value>Une erreur est survenue</value></data>
+  <data name="Toast.Unexpected" xml:space="preserve"><value>Une erreur inattendue est survenue, veuillez réessayer.</value></data>
+  <data name="Toast.PageSaved" xml:space="preserve"><value>Page enregistrée</value></data>
+  <data name="Toast.PageUpdated" xml:space="preserve"><value>Page mise à jour</value></data>
+  <data name="Toast.Rated" xml:space="preserve"><value>Merci pour votre note</value></data>
+  <data name="Toast.RatingRemoved" xml:space="preserve"><value>Note retirée</value></data>
+  <data name="Toast.ReportResolved" xml:space="preserve"><value>Signalement résolu</value></data>
+  <data name="Toast.Reported" xml:space="preserve"><value>Signalement envoyé, merci</value></data>
+  <data name="Toast.ScreenshotDeleted" xml:space="preserve"><value>Capture supprimée</value></data>
+  <data name="Toast.ScreenshotsAdded" xml:space="preserve"><value>Captures ajoutées</value></data>
+  <data name="Toast.SyncDone" xml:space="preserve"><value>Synchronisation terminée</value></data>
+  <data name="Toast.UserUpdated" xml:space="preserve"><value>Utilisateur mis à jour</value></data>
+</root>

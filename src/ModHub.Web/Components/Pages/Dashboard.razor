@@ -1,0 +1,104 @@
+@page "/dashboard"
+@using ModHub.Web.Community
+@using ModHub.Web.Permissions
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject IModPermissionService Permissions
+@inject IModPageService Pages
+@inject ICommentService Comments
+@inject NavigationManager Nav
+
+<PageTitle>@L["Dashboard.Title"] - @L["Site.Name"]</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<h1>@L["Dashboard.Title"]</h1>
+
+@if (_loaded)
+{
+    @if (_rows.Count == 0)
+    {
+        <section class="c-panel">
+            <p>@L["Dashboard.None"]</p>
+        </section>
+    }
+    else
+    {
+        <div class="dash-list">
+            @foreach (var row in _rows)
+            {
+                <article class="c-card dash-item">
+                    <div class="dash-head">
+                        <ModIcon Url="@row.Mod.IconUrl" Name="@row.Mod.Name" Size="48" />
+                        <div class="grow">
+                            <h2><a href="/mods/@Uri.EscapeDataString(row.Mod.ModId)">@row.Mod.Name</a></h2>
+                            <div class="muted">
+                                <Stars Value="@row.Rating" Count="@row.RatingCount" />
+                                @(row.RatingCount > 0 ? Formatting.Rating(row.Rating) + " (" + row.RatingCount + ")" : L["Rating.None"].Value)
+                                - @L["Dashboard.CommentCount", row.CommentCount]
+                                @if (row.Hidden)
+                                {
+                                    <BbBadge Variant="BadgeVariant.Warning">@L["Dashboard.Hidden"]</BbBadge>
+                                }
+                            </div>
+                        </div>
+                        <a class="btn btn-primary" href="/mods/@Uri.EscapeDataString(row.Mod.ModId)/edit">@L["Mod.Edit"]</a>
+                    </div>
+                    @if (row.Recent.Count > 0)
+                    {
+                        <details>
+                            <summary>@L["Dashboard.Recent"]</summary>
+                            <ul class="row-list">
+                                @foreach (var comment in row.Recent)
+                                {
+                                    <li class="c-row stacked">
+                                        <div><strong>@comment.Login</strong> <span class="muted">@Formatting.DateTime(comment.CreatedAt)</span></div>
+                                        <p class="comment-excerpt">@comment.Excerpt</p>
+                                    </li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                </article>
+            }
+        </div>
+    }
+
+    <section class="c-card help" aria-labelledby="listed-title">
+        <h2 id="listed-title">@L["Dashboard.HelpTitle"]</h2>
+        <p>@L["Dashboard.HelpText"]</p>
+        <p><a class="btn" href="https://github.com/constance-modding/mod-db">@L["Dashboard.HelpLink"]</a></p>
+    </section>
+}
+
+@code {
+    private sealed record Recent(string Login, DateTimeOffset CreatedAt, string Excerpt);
+
+    private sealed record Row(EditableMod Mod, double Rating, int RatingCount, int CommentCount, bool Hidden, List<Recent> Recent);
+
+    private readonly List<Row> _rows = [];
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await Users.GetAsync();
+        if (user is null)
+        {
+            Nav.NavigateTo("/auth/login?returnUrl=" + Uri.EscapeDataString("/dashboard"), forceLoad: true);
+            return;
+        }
+
+        foreach (var mod in await Permissions.EditableModsAsync(user))
+        {
+            var page = await Pages.GetAsync(mod.ModId, includeNonPublic: true);
+            var recent = (await Comments.ListAsync(mod.ModId, user))
+                .SelectMany(c => c.Replies.Prepend(c))
+                .Where(c => c.BodyMarkdown is not null && c.UserId != user.Id)
+                .OrderByDescending(c => c.CreatedAt)
+                .Take(10)
+                .Select(c => new Recent(c.Login, c.CreatedAt, c.BodyMarkdown!.Length <= 200 ? c.BodyMarkdown : c.BodyMarkdown[..200] + "..."))
+                .ToList();
+            _rows.Add(new Row(mod, page?.RatingAverage ?? 0, page?.RatingCount ?? 0, page?.CommentCount ?? 0, page?.IsHidden ?? false, recent));
+        }
+
+        _loaded = true;
+    }
+}

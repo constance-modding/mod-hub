@@ -1,0 +1,350 @@
+@page "/admin"
+@rendermode InteractiveServer
+@using ModHub.Web.Community
+@using ModHub.Web.Data.Entities
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject IAdminService AdminApi
+@inject ICommentService Comments
+@inject ToastService Toasts
+@inject ILogger<Admin> Log
+@inject DialogService Dialogs
+@inject NavigationManager Nav
+
+<InteractiveHost />
+<PageTitle>@L["Admin.Title"] - @L["Site.Name"]</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+@if (!_checked)
+{
+    <p class="muted">@L["Common.Loading"]</p>
+}
+else if (!_allowed)
+{
+    <section class="c-panel notice-panel">
+        <h1>@L["Edit.Forbidden"]</h1>
+        <p>@L["Admin.ForbiddenText"]</p>
+    </section>
+}
+else
+{
+    <h1>@L["Admin.Title"]</h1>
+    <div class="tabs" role="tablist" aria-label="@L["Admin.Title"]">
+        @foreach (var tab in Tabs)
+        {
+            var current = tab;
+            <button type="button" role="tab" class="tab @(_tab == current ? "active" : "")" aria-selected="@(_tab == current ? "true" : "false")" @onclick="() => Select(current)">@L["Admin.Tab." + current]</button>
+        }
+    </div>
+
+    @if (_tab == "Reports")
+    {
+        <section class="c-panel" role="tabpanel">
+            @if (_reports.Count == 0)
+            {
+                <p class="muted">@L["Admin.NoReports"]</p>
+            }
+            else
+            {
+                <ul class="row-list">
+                    @foreach (var report in _reports)
+                    {
+                        <li class="c-row stacked">
+                            <div>
+                                <strong>@(report.TargetKind == ReportTargetKind.Comment ? L["Admin.ReportComment"] : L["Admin.ReportPage"])</strong>
+                                <a href="@TargetHref(report)">@report.ModId</a>
+                                <span class="muted">@L["Admin.ReportedBy", report.ReporterLogin] - @Formatting.DateTime(report.CreatedAt)</span>
+                            </div>
+                            <p>@report.Reason</p>
+                            @if (report.CommentExcerpt is not null)
+                            {
+                                <blockquote class="comment-excerpt">@report.CommentExcerpt</blockquote>
+                            }
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="() => Resolve(report.Id)">@L["Admin.Resolve"]</button>
+                                @if (report.CommentId is { } commentId)
+                                {
+                                    <button type="button" class="btn" disabled="@(_busy)" @onclick="() => HideComment(report, commentId)">@L["Admin.HideComment"]</button>
+                                    @if (report.CommentAuthorId is { } authorId)
+                                    {
+                                        <button type="button" class="btn btn-danger" disabled="@(_busy)" @onclick="() => BanAuthor(report, authorId)">@L["Admin.BanAuthor", report.CommentAuthorLogin ?? ""]</button>
+                                    }
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn" disabled="@(_busy)" @onclick="() => HidePage(report)">@L["Admin.HidePage"]</button>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    else if (_tab == "Users")
+    {
+        <section class="c-panel" role="tabpanel">
+            <form class="inline-form" @onsubmit="SearchUsers" @onsubmit:preventDefault>
+                <label class="field grow"><span>@L["Admin.SearchUsers"]</span><input type="search" @bind="_userQuery" maxlength="60" /></label>
+                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="SearchUsers">@L["Mods.Apply"]</button>
+            </form>
+            <ul class="row-list">
+                @foreach (var user in _users)
+                {
+                    <li class="c-row">
+                        <a href="https://github.com/@user.Login" rel="noopener">@user.Login</a>
+                        @if (user.IsAdmin) { <BbBadge>@L["Admin.IsAdmin"]</BbBadge> }
+                        @if (user.IsBanned) { <BbBadge Variant="BadgeVariant.Destructive">@L["Admin.IsBanned"]</BbBadge> }
+                        <span class="muted grow">@L["Admin.LastSeen", Formatting.DateTime(user.LastSeenAt)]</span>
+                        <button type="button" class="@(user.IsBanned ? "btn" : "btn btn-danger")" disabled="@(_busy || user.IsAdmin)" @onclick="() => ToggleBan(user)">@(user.IsBanned ? L["Admin.Unban"] : L["Admin.Ban"])</button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else if (_tab == "Pages")
+    {
+        <section class="c-panel" role="tabpanel">
+            <form class="inline-form" @onsubmit="SearchPages" @onsubmit:preventDefault>
+                <label class="field grow"><span>@L["Mods.Search"]</span><input type="search" @bind="_pageQuery" maxlength="60" /></label>
+                <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="SearchPages">@L["Mods.Apply"]</button>
+            </form>
+            <ul class="row-list">
+                @foreach (var entry in _pages)
+                {
+                    <li class="c-row">
+                        <a href="/mods/@Uri.EscapeDataString(entry.ModId)">@entry.Name</a>
+                        <span class="muted grow">@entry.Author</span>
+                        @if (entry.IsHiddenInDatabase) { <BbBadge Variant="BadgeVariant.Secondary">@L["Admin.HiddenInDb"]</BbBadge> }
+                        @if (entry.IsRemoved) { <BbBadge Variant="BadgeVariant.Secondary">@L["Admin.Removed"]</BbBadge> }
+                        <button type="button" class="btn" disabled="@(_busy)" @onclick="() => TogglePage(entry)">@(entry.IsHidden ? L["Admin.Unhide"] : L["Admin.Hide"])</button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else if (_tab == "Audit")
+    {
+        <section class="c-panel" role="tabpanel">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>@L["Admin.Date"]</th><th>@L["Admin.User"]</th><th>@L["Admin.Action"]</th><th>@L["Admin.Target"]</th><th>@L["Admin.Details"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var entry in _audit)
+                        {
+                            <tr><td>@Formatting.DateTime(entry.CreatedAt)</td><td>@(entry.UserLogin ?? "-")</td><td>@entry.Action</td><td>@entry.TargetKind @entry.TargetId</td><td>@entry.Details</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn" disabled="@(_busy || _auditPage == 0)" @onclick="() => AuditPage(-1)">« @L["Pager.Previous"]</button>
+                <span class="muted">@L["Admin.AuditPage", _auditPage + 1]</span>
+                <button type="button" class="btn" disabled="@(_busy || !_auditMore)" @onclick="() => AuditPage(1)">@L["Pager.Next"] »</button>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="c-panel" role="tabpanel">
+            @if (AdminApi.GetSyncStatus() is { } status)
+            {
+                <p>@L["Admin.LastSync", Formatting.DateTime(status.At)] - @(status.Result.IsSuccess ? (status.Result.NotModified ? L["Admin.SyncNotModified"].Value : L["Admin.SyncOk", status.Result.Upserted, status.Result.Removed].Value) : L["Admin.SyncFailed", status.Result.Error ?? ""].Value)</p>
+            }
+            else
+            {
+                <p class="muted">@L["Admin.NoSyncYet"]</p>
+            }
+            <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="SyncNow">@L["Admin.SyncNow"]</button>
+        </section>
+    }
+}
+
+@code {
+    private static readonly string[] Tabs = ["Reports", "Users", "Pages", "Audit", "Sync"];
+    private const int AuditPageSize = 50;
+
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    private ActingUser? _user;
+    private bool _checked;
+    private bool _allowed;
+    private bool _busy;
+    private string _tab = "Reports";
+    private IReadOnlyList<ReportView> _reports = [];
+    private IReadOnlyList<AdminUserView> _users = [];
+    private IReadOnlyList<AdminPageView> _pages = [];
+    private IReadOnlyList<AuditView> _audit = [];
+    private string _userQuery = "";
+    private string _pageQuery = "";
+    private int _auditPage;
+    private bool _auditMore;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await Users.GetAsync();
+        if (_user is null)
+        {
+            Nav.NavigateTo("/auth/login?returnUrl=" + Uri.EscapeDataString("/admin"), forceLoad: true);
+            return;
+        }
+
+        _checked = true;
+        _allowed = _user.IsAdmin;
+        if (!_allowed)
+        {
+            if (Http is { Response.HasStarted: false })
+            {
+                Http.Response.StatusCode = StatusCodes.Status403Forbidden;
+            }
+
+            return;
+        }
+
+        await LoadTab();
+    }
+
+    private async Task Select(string tab)
+    {
+        _tab = tab;
+        await LoadTab();
+    }
+
+    private async Task LoadTab()
+    {
+        switch (_tab)
+        {
+            case "Reports":
+                _reports = Unwrap(await AdminApi.ListReportsAsync(_user, includeResolved: false));
+                break;
+            case "Users":
+                _users = Unwrap(await AdminApi.SearchUsersAsync(_user, _userQuery));
+                break;
+            case "Pages":
+                _pages = Unwrap(await AdminApi.ListPagesAsync(_user, _pageQuery));
+                break;
+            case "Audit":
+                var rows = Unwrap(await AdminApi.ListAuditAsync(_user, AuditPageSize + 1, _auditPage * AuditPageSize));
+                _auditMore = rows.Count > AuditPageSize;
+                _audit = rows.Take(AuditPageSize).ToList();
+                break;
+        }
+    }
+
+    private IReadOnlyList<T> Unwrap<T>(Result<IReadOnlyList<T>> result)
+    {
+        if (!result.IsSuccess)
+        {
+            Toasts.Error(L["Toast.Error"], L.Text(result));
+            return [];
+        }
+
+        return result.Value ?? [];
+    }
+
+    private async Task Act(Func<Task<Result>> action, string successKey)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await action();
+            if (result.IsSuccess)
+            {
+                Toasts.Success(L[successKey], "");
+                await LoadTab();
+            }
+            else
+            {
+                Toasts.Error(L["Toast.Error"], L.Text(result));
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogError(ex, "Unhandled error in admin action.");
+            Toasts.Error(L["Toast.Error"], L["Toast.Unexpected"]);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string TargetHref(ReportView report) =>
+        "/mods/" + Uri.EscapeDataString(report.ModId) + (report.CommentId is { } id ? "#comment-" + id : "");
+
+    private Task Resolve(int id) => Act(() => AdminApi.ResolveReportAsync(_user, id), "Toast.ReportResolved");
+
+    private async Task HideComment(ReportView report, int commentId)
+    {
+        await Act(() => Comments.SetHiddenAsync(_user, commentId, true), "Toast.CommentUpdated");
+    }
+
+    private async Task HidePage(ReportView report)
+    {
+        await Act(() => AdminApi.SetPageHiddenAsync(_user, report.ModId, true), "Toast.PageUpdated");
+    }
+
+    private async Task BanAuthor(ReportView report, int userId)
+    {
+        if (await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", report.CommentAuthorLogin ?? ""]))
+        {
+            await Act(() => AdminApi.SetUserBannedAsync(_user, userId, true), "Toast.UserUpdated");
+        }
+    }
+
+    private Task SearchUsers() => LoadTab();
+
+    private Task SearchPages() => LoadTab();
+
+    private async Task ToggleBan(AdminUserView user)
+    {
+        if (!user.IsBanned && !await Dialogs.AskAsync(L, L["Admin.BanTitle"], L["Admin.BanText", user.Login]))
+        {
+            return;
+        }
+
+        await Act(() => AdminApi.SetUserBannedAsync(_user, user.Id, !user.IsBanned), "Toast.UserUpdated");
+    }
+
+    private Task TogglePage(AdminPageView page) => Act(() => AdminApi.SetPageHiddenAsync(_user, page.ModId, !page.IsHidden), "Toast.PageUpdated");
+
+    private async Task AuditPage(int delta)
+    {
+        _auditPage = Math.Max(0, _auditPage + delta);
+        await LoadTab();
+    }
+
+    private async Task SyncNow()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await AdminApi.TriggerSyncAsync(_user);
+            if (!result.IsSuccess)
+            {
+                Toasts.Error(L["Toast.Error"], L.Text(result));
+            }
+            else if (result.Value!.IsSuccess)
+            {
+                Toasts.Success(L["Toast.SyncDone"], "");
+            }
+            else
+            {
+                Toasts.Error(L["Toast.Error"], result.Value.Error ?? "");
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

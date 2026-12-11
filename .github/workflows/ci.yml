@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  CI: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: constance-modding/mod-db
+          path: _deps/mod-db
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Pack ModDb.Models
+        run: dotnet pack "_deps/mod-db/src/ModDb.Models" -c Release -o "${RUNNER_TEMP}/localfeed"
+
+      - name: Add local feed
+        run: dotnet nuget add source "${RUNNER_TEMP}/localfeed" --name moddb-local
+
+      - name: Restore
+        run: dotnet restore ModHub.slnx
+
+      - name: Build
+        run: dotnet build ModHub.slnx -c Release --no-restore -p:CI=true
+
+      - name: Test
+        run: dotnet test ModHub.slnx -c Release --no-build

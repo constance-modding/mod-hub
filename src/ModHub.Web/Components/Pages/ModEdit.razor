@@ -1,0 +1,346 @@
+@page "/mods/{ModId}/edit"
+@rendermode InteractiveServer
+@using ModHub.Web.Media
+@using ModHub.Web.Content
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject ModHub.Web.Permissions.IModPermissionService Permissions
+@inject IModPageService Pages
+@inject IMediaService Media
+@inject ModHub.Web.Markdown.IMarkdownRenderer Markdown
+@inject ToastService Toasts
+@inject ILogger<ModEdit> Log
+@inject DialogService Dialogs
+@inject NavigationManager Nav
+
+<InteractiveHost />
+<PageTitle>@L["Edit.Title"] - @L["Site.Name"]</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+@if (_state == State.Forbidden)
+{
+    <section class="c-panel notice-panel">
+        <h1>@L["Edit.Forbidden"]</h1>
+        <p>@L["Edit.ForbiddenText"]</p>
+    </section>
+}
+else if (_state == State.Ready && _page is not null)
+{
+    <h1>@L["Edit.Heading", _page.Name]</h1>
+    <p><a href="/mods/@Uri.EscapeDataString(ModId)">« @L["Edit.Back"]</a></p>
+
+    <section class="c-panel edit-section" aria-labelledby="edit-content">
+        <h2 id="edit-content">@L["Edit.Content"]</h2>
+        <label class="field">
+            <span>@L["Edit.Summary"] <span class="muted small">(@_summary.Length/@ModPageService.MaxSummary)</span></span>
+            <input type="text" @bind="_summary" @bind:event="oninput" maxlength="@ModPageService.MaxSummary" />
+        </label>
+        <div class="editor-split">
+            <label class="field">
+                <span>@L["Edit.Description"] <span class="muted small">(@L["Edit.MarkdownHint"])</span></span>
+                <textarea rows="16" @bind="_description" @bind:event="onchange" maxlength="@ModPageService.MaxDescription"></textarea>
+            </label>
+            <div class="field">
+                <span>@L["Edit.Preview"]</span>
+                <div class="c-card markdown preview" aria-live="polite">@((MarkupString)Markdown.Render(_description))</div>
+            </div>
+        </div>
+        <div class="grid-2">
+            <label class="field"><span>@L["Link.Website"]</span><input type="url" @bind="_website" maxlength="300" /></label>
+            <label class="field"><span>@L["Link.Discord"]</span><input type="url" @bind="_discord" maxlength="300" /></label>
+            <label class="field"><span>@L["Link.Wiki"]</span><input type="url" @bind="_wiki" maxlength="300" /></label>
+            <label class="field"><span>@L["Link.Issues"]</span><input type="url" @bind="_issues" maxlength="300" /></label>
+            <label class="field"><span>@L["Link.Nexus"]</span><input type="url" @bind="_nexus" maxlength="300" /></label>
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn btn-primary" disabled="@(_busy)" @onclick="Save">@L["Common.Save"]</button>
+        </div>
+    </section>
+
+    <section class="c-panel edit-section" aria-labelledby="edit-banner">
+        <h2 id="edit-banner">@L["Edit.Banner"]</h2>
+        @if (_page.Banner is { } banner)
+        {
+            <img class="mod-banner" src="@banner.Url" width="@banner.Width" height="@banner.Height" style="aspect-ratio:@banner.Width / @banner.Height" alt="" />
+        }
+        <p class="muted small">@L["Edit.ImageHint", Formatting.Size(ImageStore.MaxUploadBytes)]</p>
+        <div class="form-actions">
+            <label class="btn file-btn">
+                @L["Edit.ChooseBanner"]
+                <InputFile OnChange="UploadBanner" accept="image/png,image/jpeg,image/webp,image/gif" />
+            </label>
+            @if (_page.Banner is not null)
+            {
+                <button type="button" class="btn" disabled="@(_busy)" @onclick="RemoveBanner">@L["Edit.RemoveBanner"]</button>
+            }
+        </div>
+    </section>
+
+    <section class="c-panel edit-section" aria-labelledby="edit-shots">
+        <h2 id="edit-shots">@L["Edit.Screenshots"]</h2>
+        <p class="muted small">@L["Edit.ImageHint", Formatting.Size(ImageStore.MaxUploadBytes)]</p>
+        <div class="form-actions">
+            <label class="btn file-btn">
+                @L["Edit.AddScreenshots"]
+                <InputFile OnChange="UploadScreenshots" multiple accept="image/png,image/jpeg,image/webp,image/gif" />
+            </label>
+            @if (_uploadTotal > 0)
+            {
+                <span role="status">@L["Edit.Uploading", _uploadDone, _uploadTotal]</span>
+                <progress max="@_uploadTotal" value="@_uploadDone"></progress>
+            }
+        </div>
+        @if (_uploadErrors.Count > 0)
+        {
+            <ul class="error-list" role="alert">
+                @foreach (var error in _uploadErrors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+        @if (_page.Screenshots.Count > 0)
+        {
+            <ul class="shot-editor">
+                @for (var i = 0; i < _page.Screenshots.Count; i++)
+                {
+                    var index = i;
+                    var shot = _page.Screenshots[i];
+                    <li class="c-card">
+                        <img src="@shot.ThumbUrl" width="@shot.Width" height="@shot.Height" alt="" loading="lazy" />
+                        <label class="field">
+                            <span>@L["Edit.Caption"]</span>
+                            <input type="text" value="@shot.Caption" maxlength="200" @onchange="e => SaveCaption(shot.Id, e.Value?.ToString())" />
+                        </label>
+                        <div class="form-actions">
+                            <button type="button" class="btn" disabled="@(_busy || index == 0)" @onclick="() => Move(index, -1)" aria-label="@L["Edit.MoveUp"]">↑</button>
+                            <button type="button" class="btn" disabled="@(_busy || index == _page.Screenshots.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@L["Edit.MoveDown"]">↓</button>
+                            <button type="button" class="btn btn-danger" disabled="@(_busy)" @onclick="() => DeleteShot(shot.Id)">@L["Common.Delete"]</button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    private enum State { Loading, Ready, Forbidden }
+
+    [Parameter] public string ModId { get; set; } = "";
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    private State _state = State.Loading;
+    private ActingUser? _user;
+    private ModPageView? _page;
+    private bool _busy;
+    private string _summary = "";
+    private string _description = "";
+    private string? _website;
+    private string? _discord;
+    private string? _wiki;
+    private string? _issues;
+    private string? _nexus;
+    private int _uploadTotal;
+    private int _uploadDone;
+    private readonly List<string> _uploadErrors = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await Users.GetAsync();
+        if (_user is null)
+        {
+            Nav.NavigateTo("/auth/login?returnUrl=" + Uri.EscapeDataString("/mods/" + ModId + "/edit"), forceLoad: true);
+            return;
+        }
+
+        _page = await Pages.GetAsync(ModId, includeNonPublic: true);
+        if (_page is null)
+        {
+            Nav.NotFound();
+            return;
+        }
+
+        if (!await Permissions.CanEditAsync(_user, ModId))
+        {
+            Status(StatusCodes.Status403Forbidden);
+            _state = State.Forbidden;
+            return;
+        }
+
+        Fill();
+        _state = State.Ready;
+    }
+
+    private void Status(int code)
+    {
+        if (Http is { Response.HasStarted: false })
+        {
+            Http.Response.StatusCode = code;
+        }
+    }
+
+    private void Fill()
+    {
+        _summary = _page!.Summary ?? "";
+        _description = _page.DescriptionMarkdown ?? "";
+        _website = _page.Links.Website;
+        _discord = _page.Links.Discord;
+        _wiki = _page.Links.Wiki;
+        _issues = _page.Links.Issues;
+        _nexus = _page.Links.Nexus;
+    }
+
+    private async Task RefreshMedia() => _page = await Pages.GetAsync(ModId, includeNonPublic: true) ?? _page;
+
+    private async Task<bool> Run(Func<Task<Result>> action, string? successKey = null)
+    {
+        if (_busy)
+        {
+            return false;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await action();
+            if (!result.IsSuccess)
+            {
+                Toasts.Error(L["Toast.Error"], L.Text(result));
+                return false;
+            }
+
+            if (successKey is not null)
+            {
+                Toasts.Success(L[successKey], "");
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogError(ex, "Unhandled error in interactive action.");
+            Toasts.Error(L["Toast.Error"], L["Toast.Unexpected"]);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private async Task Save()
+    {
+        var update = new ModPageUpdate(
+            Clean(_summary),
+            string.IsNullOrWhiteSpace(_description) ? null : _description,
+            new ModLinksView(Clean(_website), Clean(_discord), Clean(_wiki), Clean(_issues), Clean(_nexus)));
+        await Run(() => Pages.UpdateAsync(_user, ModId, update), "Toast.PageSaved");
+    }
+
+    private async Task UploadBanner(InputFileChangeEventArgs e)
+    {
+        if (e.File.Size > ImageStore.MaxUploadBytes)
+        {
+            Toasts.Error(L["Toast.Error"], L["Edit.TooLarge", e.File.Name]);
+            return;
+        }
+
+        if (await Run(async () =>
+            {
+                await using var stream = e.File.OpenReadStream(ImageStore.MaxUploadBytes);
+                return (await Media.SetBannerAsync(_user, ModId, stream)) as Result;
+            }, "Toast.BannerSaved"))
+        {
+            await RefreshMedia();
+        }
+    }
+
+    private async Task RemoveBanner()
+    {
+        if (await Run(() => Media.RemoveBannerAsync(_user, ModId), "Toast.BannerRemoved"))
+        {
+            await RefreshMedia();
+        }
+    }
+
+    private async Task UploadScreenshots(InputFileChangeEventArgs e)
+    {
+        const int maxFiles = 10;
+        _uploadErrors.Clear();
+        if (e.FileCount > maxFiles)
+        {
+            Toasts.Error(L["Toast.Error"], L["Edit.TooManyFiles", maxFiles]);
+            return;
+        }
+
+        var files = e.GetMultipleFiles(maxFiles);
+        _uploadTotal = files.Count;
+        _uploadDone = 0;
+        try
+        {
+            foreach (var file in files)
+            {
+                if (file.Size > ImageStore.MaxUploadBytes)
+                {
+                    _uploadErrors.Add(L["Edit.TooLarge", file.Name].Value);
+                }
+                else
+                {
+                    try
+                    {
+                        await using var stream = file.OpenReadStream(ImageStore.MaxUploadBytes);
+                        var result = await Media.AddScreenshotAsync(_user, ModId, stream, null);
+                        if (!result.IsSuccess)
+                        {
+                            _uploadErrors.Add(file.Name + ": " + L.Text(result));
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        Log.LogError(ex, "Screenshot upload failed.");
+                        _uploadErrors.Add(file.Name + ": " + L["Toast.Unexpected"].Value);
+                    }
+                }
+
+                _uploadDone++;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        finally
+        {
+            _uploadTotal = 0;
+        }
+
+        await RefreshMedia();
+        if (_uploadErrors.Count == 0)
+        {
+            Toasts.Success(L["Toast.ScreenshotsAdded"], "");
+        }
+    }
+
+    private async Task SaveCaption(int imageId, string? caption)
+    {
+        await Run(() => Media.SetCaptionAsync(_user, ModId, imageId, Clean(caption)), "Toast.CaptionSaved");
+        await RefreshMedia();
+    }
+
+    private async Task Move(int index, int delta)
+    {
+        var ids = _page!.Screenshots.Select(s => s.Id).ToList();
+        (ids[index], ids[index + delta]) = (ids[index + delta], ids[index]);
+        if (await Run(() => Media.ReorderScreenshotsAsync(_user, ModId, ids)))
+        {
+            await RefreshMedia();
+        }
+    }
+
+    private async Task DeleteShot(int imageId)
+    {
+        if (await Dialogs.AskAsync(L, L["Edit.DeleteShotTitle"], L["Edit.DeleteShotText"]) && await Run(() => Media.RemoveScreenshotAsync(_user, ModId, imageId), "Toast.ScreenshotDeleted"))
+        {
+            await RefreshMedia();
+        }
+    }
+}

@@ -1,0 +1,27 @@
+<article class="mod-card c-card">
+    <div class="mod-card-head">
+        <ModIcon Url="@Mod.IconUrl" Name="@Mod.Name" Size="56" />
+        <div class="mod-card-title">
+            <h3><a class="stretched" href="/mods/@Uri.EscapeDataString(Mod.Id)">@Mod.Name</a></h3>
+            <span class="muted">@L["Mod.By", Mod.Author]</span>
+        </div>
+    </div>
+    <p class="mod-card-summary">@Mod.Summary</p>
+    <div class="mod-card-meta">
+        <Stars Value="@Mod.RatingAverage" Count="@Mod.RatingCount" />
+        <span class="muted">@(Mod.RatingCount > 0 ? Formatting.Rating(Mod.RatingAverage) + " (" + Mod.RatingCount + ")" : L["Rating.None"].Value)</span>
+        <span class="muted" title="@L["Mod.Downloads"]">⭳ @Formatting.Compact(Mod.Downloads)</span>
+    </div>
+    @if (Mod.Tags.Count > 0)
+    {
+        <ul class="tags">
+            @foreach (var tag in Mod.Tags.Take(4))
+            {
+                <li>@tag</li>
+            }
+        </ul>
+    }
+</article>
+@code {
+    [Parameter, EditorRequired] public ModListItem Mod { get; set; } = default!;
+}

@@ -1,0 +1,13 @@
+@if (!string.IsNullOrEmpty(Url))
+{
+    <img class="mod-icon" src="@Url" width="@Size" height="@Size" alt="" loading="lazy" decoding="async" />
+}
+else
+{
+    <span class="mod-icon mod-icon-fallback" style="width:@(Size)px;height:@(Size)px" aria-hidden="true">@(string.IsNullOrEmpty(Name) ? "?" : Name[..1].ToUpperInvariant())</span>
+}
+@code {
+    [Parameter] public string? Url { get; set; }
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public int Size { get; set; } = 64;
+}

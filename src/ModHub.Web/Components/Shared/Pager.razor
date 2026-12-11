@@ -1,0 +1,19 @@
+@if (Pages > 1)
+{
+    <nav class="pager" aria-label="@L["Pager.Label"]">
+        @if (Page > 1)
+        {
+            <a class="btn" href="@Href(Page - 1)" rel="prev">« @L["Pager.Previous"]</a>
+        }
+        <span class="muted">@L["Pager.Status", Page, Pages]</span>
+        @if (Page < Pages)
+        {
+            <a class="btn" href="@Href(Page + 1)" rel="next">@L["Pager.Next"] »</a>
+        }
+    </nav>
+}
+@code {
+    [Parameter] public int Page { get; set; }
+    [Parameter] public int Pages { get; set; }
+    [Parameter, EditorRequired] public Func<int, string> Href { get; set; } = default!;
+}

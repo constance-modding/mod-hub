@@ -1,0 +1,6 @@
+services:
+  mod-hub:
+    build:
+      context: .
+      additional_contexts:
+        feed: ${NUGET_FEED_DIR:-../_feed}

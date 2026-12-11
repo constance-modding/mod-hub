@@ -1,0 +1,62 @@
+@page "/"
+@inject IModPageService Pages
+@inject ModHub.Web.Theme.SiteTheme Theme
+
+<PageTitle>@L["Site.Name"]</PageTitle>
+<HeadContent>
+    <meta name="description" content="@L["Home.Pitch"]" />
+    <meta property="og:title" content="@L["Site.Name"]" />
+    <meta property="og:description" content="@L["Home.Pitch"]" />
+    <meta property="og:type" content="website" />
+</HeadContent>
+
+<section class="hero c-panel">
+    @if (Theme.HasLogo)
+    {
+        <img class="hero-logo" src="/theme/logo.webp?v=@Theme.Version" width="340" height="101" alt="Constance" />
+    }
+    <h1>@L["Home.Title"]</h1>
+    <p class="hero-pitch">@L["Home.Pitch"]</p>
+    <p class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/constance-modding/mod-manager/releases/latest">@L["Home.GetManager"]</a>
+        <a class="btn" href="/mods">@L["Home.Browse"]</a>
+    </p>
+</section>
+
+@if (_mods.Count == 0)
+{
+    <p class="muted">@L["Home.Empty"]</p>
+}
+else
+{
+    @if (_featured.Count > 0)
+    {
+        <section aria-labelledby="featured">
+            <h2 id="featured">@L["Home.Featured"]</h2>
+            <div class="card-grid">@foreach (var mod in _featured) { <ModCard Mod="mod" /> }</div>
+        </section>
+    }
+    <section aria-labelledby="recent">
+        <h2 id="recent">@L["Home.Recent"]</h2>
+        <div class="card-grid">@foreach (var mod in _recent) { <ModCard Mod="mod" /> }</div>
+    </section>
+    <section aria-labelledby="popular">
+        <h2 id="popular">@L["Home.Popular"]</h2>
+        <div class="card-grid">@foreach (var mod in _popular) { <ModCard Mod="mod" /> }</div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<ModListItem> _mods = [];
+    private List<ModListItem> _featured = [];
+    private List<ModListItem> _recent = [];
+    private List<ModListItem> _popular = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mods = await Pages.ListAsync();
+        _featured = _mods.Where(m => m.RatingCount >= 3).OrderByDescending(m => m.RatingAverage).ThenByDescending(m => m.RatingCount).Take(3).ToList();
+        _recent = _mods.OrderByDescending(m => m.UpdatedAt).Take(6).ToList();
+        _popular = _mods.OrderByDescending(m => m.Downloads).Take(6).ToList();
+    }
+}

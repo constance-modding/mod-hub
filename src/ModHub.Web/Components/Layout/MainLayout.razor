@@ -1,0 +1,95 @@
+@inherits LayoutComponentBase
+@inject Microsoft.Extensions.Options.IOptions<ModHub.Web.Options.GitHubOptions> GitHub
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject ModHub.Web.Theme.SiteTheme Theme
+@inject NavigationManager Navigation
+
+<a class="skip-link" href="@(_path)#main">@L["Layout.Skip"]</a>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="brand" href="/" aria-label="@L["Site.Name"]">
+            @if (Theme.HasLogo)
+            {
+                <img src="/theme/logo.webp?v=@Theme.Version" width="121" height="36" alt="Constance" />
+            }
+            <span class="brand-text">@L["Site.Name"]</span>
+        </a>
+        <nav class="main-nav" aria-label="@L["Layout.Navigation"]">
+            <a href="/mods">@L["Nav.Mods"]</a>
+            @if (_user is not null)
+            {
+                <a href="/dashboard">@L["Nav.Dashboard"]</a>
+            }
+            @if (_user is { IsAdmin: true })
+            {
+                <a href="/admin">@L["Nav.Admin"]</a>
+            }
+        </nav>
+        <div class="header-right">
+            <div class="lang-switch" role="group" aria-label="@L["Layout.Language"]">
+                <a href="/culture/set?culture=en&returnUrl=@Uri.EscapeDataString(_returnUrl)" aria-current="@(IsFrench ? null : "true")" lang="en">EN</a>
+                <a href="/culture/set?culture=fr&returnUrl=@Uri.EscapeDataString(_returnUrl)" aria-current="@(IsFrench ? "true" : null)" lang="fr">FR</a>
+            </div>
+            @if (_user is not null)
+            {
+                <details class="user-menu">
+                    <summary>
+                        @if (!string.IsNullOrEmpty(_user.AvatarUrl))
+                        {
+                            <img class="avatar" src="@_user.AvatarUrl" width="28" height="28" alt="" />
+                        }
+                        <span>@_user.Login</span>
+                    </summary>
+                    <div class="menu c-card">
+                        <a href="/me">@L["Nav.Me"]</a>
+                        <form method="post" action="/auth/logout">
+                            <AntiforgeryToken />
+                            <button type="submit" class="linklike">@L["Nav.Logout"]</button>
+                        </form>
+                    </div>
+                </details>
+            }
+            else if (GitHub.Value.IsConfigured)
+            {
+                <a class="btn btn-primary" href="/auth/login?returnUrl=@Uri.EscapeDataString(_returnUrl)">@L["Nav.Login"]</a>
+            }
+            else
+            {
+                <span class="notice" title="@L["Nav.LoginDisabled"]">@L["Nav.LoginDisabledShort"]</span>
+            }
+        </div>
+    </div>
+</header>
+
+@if (_user?.IsBanned == true)
+{
+    <div class="banner-notice" role="status">@L["Banned.Notice"]</div>
+}
+
+<main id="main" class="site-main">
+    @Body
+</main>
+
+<footer class="site-footer">
+    <nav aria-label="@L["Layout.Footer"]">
+        <a href="https://github.com/constance-modding">@L["Footer.Org"]</a>
+        <a href="https://github.com/constance-modding/mod-db">@L["Footer.ModDb"]</a>
+        <a href="https://github.com/constance-modding/mod-manager/releases/latest">@L["Footer.Manager"]</a>
+    </nav>
+    <p class="muted">@L["Footer.Credit"]</p>
+</footer>
+
+@code {
+    private ActingUser? _user;
+    private string _returnUrl = "/";
+    private string _path = "/";
+
+    private static bool IsFrench => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await Users.GetAsync();
+        _path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0];
+        _returnUrl = _path;
+    }
+}

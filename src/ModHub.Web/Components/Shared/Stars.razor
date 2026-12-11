@@ -1,0 +1,10 @@
+<span class="stars" style="--rating:@_value" role="img" aria-label="@_label">
+    <span class="stars-fill" aria-hidden="true">★★★★★</span>
+</span>
+@code {
+    [Parameter] public double Value { get; set; }
+    [Parameter] public int Count { get; set; }
+
+    private string _value => Math.Clamp(Value, 0, 5).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    private string _label => Count > 0 ? L["Rating.Label", Formatting.Rating(Value), Count].Value : L["Rating.None"].Value;
+}

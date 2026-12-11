@@ -1,0 +1,71 @@
+@page "/me"
+@using ModHub.Web.Community
+@inject ModHub.Web.Auth.ICurrentUserAccessor Users
+@inject IActivityService Activity
+@inject NavigationManager Nav
+
+<PageTitle>@L["Me.Title"] - @L["Site.Name"]</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<h1>@L["Me.Title"]</h1>
+
+@if (_activity is not null)
+{
+    <section aria-labelledby="my-ratings">
+        <h2 id="my-ratings">@L["Me.Ratings"]</h2>
+        @if (_activity.Ratings.Count == 0)
+        {
+            <p class="muted">@L["Me.NoRatings"]</p>
+        }
+        else
+        {
+            <ul class="row-list">
+                @foreach (var rating in _activity.Ratings)
+                {
+                    <li class="c-row">
+                        <a href="/mods/@Uri.EscapeDataString(rating.ModId)">@rating.ModName</a>
+                        <Stars Value="rating.Stars" Count="1" />
+                        <span class="muted">@Formatting.Date(rating.UpdatedAt)</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section aria-labelledby="my-comments">
+        <h2 id="my-comments">@L["Me.Comments"]</h2>
+        @if (_activity.Comments.Count == 0)
+        {
+            <p class="muted">@L["Me.NoComments"]</p>
+        }
+        else
+        {
+            <ul class="row-list">
+                @foreach (var comment in _activity.Comments)
+                {
+                    <li class="c-row stacked">
+                        <div><a href="/mods/@Uri.EscapeDataString(comment.ModId)#comment-@comment.Id">@comment.ModName</a> <span class="muted">@Formatting.DateTime(comment.CreatedAt)</span></div>
+                        <p class="comment-excerpt">@Excerpt(comment.BodyMarkdown)</p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    private MyActivity? _activity;
+
+    private static string Excerpt(string body) => body.Length <= 220 ? body : body[..220] + "...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await Users.GetAsync();
+        if (user is null)
+        {
+            Nav.NavigateTo("/auth/login?returnUrl=" + Uri.EscapeDataString("/me"), forceLoad: true);
+            return;
+        }
+
+        _activity = await Activity.GetAsync(user);
+    }
+}

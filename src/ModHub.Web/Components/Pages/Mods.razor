@@ -1,0 +1,71 @@
+@page "/mods"
+@inject IModPageService Pages
+
+<PageTitle>@L["Mods.Title"] - @L["Site.Name"]</PageTitle>
+<HeadContent>
+    <meta name="description" content="@L["Home.Pitch"]" />
+</HeadContent>
+
+<h1>@L["Mods.Title"]</h1>
+
+<form class="filters c-panel" method="get" action="/mods" role="search">
+    <label class="field grow">
+        <span>@L["Mods.Search"]</span>
+        <input type="search" name="q" value="@Q" placeholder="@L["Mods.SearchPlaceholder"]" maxlength="100" />
+    </label>
+    <label class="field">
+        <span>@L["Mods.Tag"]</span>
+        <select name="tag">
+            <option value="">@L["Mods.AllTags"]</option>
+            @foreach (var tag in _tags)
+            {
+                <option value="@tag" selected="@string.Equals(tag, _query.Tag, StringComparison.OrdinalIgnoreCase)">@tag</option>
+            }
+        </select>
+    </label>
+    <label class="field">
+        <span>@L["Mods.Sort"]</span>
+        <select name="sort">
+            @foreach (var sort in Enum.GetValues<ModSort>())
+            {
+                <option value="@sort.ToString().ToLowerInvariant()" selected="@(sort == _query.Sort)">@L["Sort." + sort]</option>
+            }
+        </select>
+    </label>
+    <button type="submit" class="btn btn-primary">@L["Mods.Apply"]</button>
+</form>
+
+@if (_page.Total == 0)
+{
+    <p class="muted">@L["Mods.NoResults"]</p>
+}
+else
+{
+    <p class="muted" role="status">@L["Mods.Count", _page.Total]</p>
+    <div class="card-grid">
+        @foreach (var mod in _page.Items)
+        {
+            <ModCard Mod="mod" />
+        }
+    </div>
+    <Pager Page="_page.Page" Pages="_page.Pages" Href="@(p => "/mods" + _query.ToQueryString(page: p))" />
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] private string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "tag")] private string? Tag { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] private string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] private int? PageNumber { get; set; }
+
+    private ModQuery _query = ModQuery.Parse(null, null, null, null);
+    private ModListPage _page = new([], 0, 1, 1);
+    private List<string> _tags = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var mods = await Pages.ListAsync();
+        _tags = mods.SelectMany(m => m.Tags).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t, StringComparer.OrdinalIgnoreCase).ToList();
+        _query = ModQuery.Parse(Q, Tag, Sort, PageNumber);
+        _page = _query.Apply(mods);
+    }
+}
