@@ -12,7 +12,7 @@ public class ThemeTests
         "abc123", true, true, true,
         new ThemeFrame(100, 90, 80, 70, 0.2),
         new ThemeFrame(85, 85, 85, 85, 0.2),
-        null, true, true);
+        null, true);
 
     [Fact]
     public void Css_Themed_UsesBorderImageSlicesAndAssets()
@@ -29,12 +29,12 @@ public class ThemeTests
     [Fact]
     public void Css_Fallback_HasNoImageReferences()
     {
-        var css = ThemeCss.Build(new ThemeCssInput("0", false, false, false, null, null, null, false, false));
+        var css = ThemeCss.Build(new ThemeCssInput("0", false, false, false, null, null, null, false));
 
         Assert.DoesNotContain("url(", css);
         Assert.Contains(".c-panel", css);
         Assert.Contains(".c-card", css);
-        Assert.Contains(".btn-primary:hover", css);
+        Assert.Contains(".btn.btn-primary:is(:hover", css);
     }
 
     [Fact]
@@ -84,27 +84,6 @@ public class ThemeTests
         {
             Directory.Delete(directory, recursive: true);
         }
-    }
-
-    [Fact]
-    public void BrushImage_DropsStrayIslandsAndCropsToMainShape()
-    {
-        using var bitmap = new SKBitmap(100, 50);
-        bitmap.Erase(SKColors.Transparent);
-        using (var canvas = new SKCanvas(bitmap))
-        using (var paint = new SKPaint { Color = SKColors.Purple })
-        {
-            canvas.DrawRect(10, 5, 70, 30, paint);
-            canvas.DrawRect(85, 40, 5, 5, paint);
-        }
-
-        using var source = SKImage.FromBitmap(bitmap);
-        var cleaned = BrushImage.KeepLargestShape(source.Encode(SKEncodedImageFormat.Png, 100).ToArray());
-
-        using var result = SKBitmap.Decode(cleaned);
-        Assert.Equal(70, result.Width);
-        Assert.Equal(30, result.Height);
-        Assert.Equal(255, result.GetPixel(35, 15).Alpha);
     }
 
     private static SiteTheme Create(string directory) => new(

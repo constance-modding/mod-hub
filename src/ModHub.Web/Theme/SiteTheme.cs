@@ -50,8 +50,7 @@ public sealed class SiteTheme
             Frame(_panel, "panel-frame.png", 0.2),
             Frame(_card, "card-frame.png", 0.22),
             Frame(_dialog, "dialog.png", 0.2),
-            _assets.ContainsKey("row.png") && _assets.ContainsKey("row-selected.png"),
-            _assets.ContainsKey("btn-hover.png") && _assets.ContainsKey("btn-pressed.png"));
+            _assets.ContainsKey("row.png") && _assets.ContainsKey("row-selected.png"));
     }
 
     private ThemeImageInfo? _panel;
@@ -119,12 +118,6 @@ public sealed class SiteTheme
         {
             Add("row.png", Tint(row, "#992B1C2D"), "image/png");
             Add("row-selected.png", Tint(rowSelected, "#CC7B5289"), "image/png");
-        }
-
-        if (Read(Image("ButtonPrimaryHover")) is { } hover && Read(Image("ButtonPrimaryPressed")) is { } pressed)
-        {
-            Add("btn-hover.png", BrushImage.KeepLargestShape(hover), "image/png");
-            Add("btn-pressed.png", BrushImage.KeepLargestShape(pressed), "image/png");
         }
 
         foreach (var (role, asset) in new[] { ("TitleFont", "title-font.ttf"), ("BodyFont", "body-font.ttf") })

@@ -13,8 +13,7 @@ public sealed record ThemeCssInput(
     ThemeFrame? Panel,
     ThemeFrame? Card,
     ThemeFrame? Dialog,
-    bool HasRows,
-    bool HasButtons);
+    bool HasRows);
 
 public static class ThemeCss
 {
@@ -270,24 +269,10 @@ body::before {
     private static void AppendButtons(StringBuilder sb, ThemeCssInput input)
     {
         sb.Append("""
-.btn.btn-primary { background: rgba(123,82,137,.55); color: var(--c-cream); border: 1px solid var(--c-border-hover); }
-.btn.btn-primary:hover, .btn.btn-primary:focus-visible { background: var(--c-accent-hover); }
-.btn.btn-primary:active { background: #5E3D6B; }
+.btn.btn-primary { background: rgba(123,82,137,.55); color: var(--c-cream); border: 1px solid var(--c-border-hover); transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.btn.btn-primary:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]):not(.is-busy) { background: var(--c-accent-hover); border-color: rgba(242,193,78,.55); box-shadow: 0 0 0 1px rgba(242,193,78,.18), 0 4px 18px rgba(242,193,78,.14); transform: translateY(-1px); }
+.btn.btn-primary:active:not(:disabled) { background: #5E3D6B; transform: none; box-shadow: none; }
 
 """);
-        if (input.HasButtons)
-        {
-            // The game brush stroke is irregular, so it is only a hover/pressed accent drawn slightly outside the solid rest-state button.
-            sb.Append($$"""
-.btn.btn-primary { position: relative; isolation: isolate; }
-.btn.btn-primary::after { content: ""; position: absolute; inset: -4px -6px; z-index: -1; pointer-events: none; background: url("/theme/btn-hover.png?v={{input.Version}}") center / 100% 100% no-repeat; opacity: 0; transform: scale(.94, .88); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.7,.2,1); }
-.btn.btn-primary:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]):not(.is-busy) { background-color: transparent; border-color: transparent; }
-.btn.btn-primary:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]):not(.is-busy)::after { opacity: 1; transform: none; }
-.btn.btn-primary:active:not(:disabled)::after { background-image: url("/theme/btn-pressed.png?v={{input.Version}}"); filter: brightness(.9); }
-.btn.btn-primary:is(:disabled, [aria-disabled="true"], .is-busy)::after { content: none; }
-.btn.btn-primary.btn-sm::after { inset: -3px -4px; }
-
-""");
-        }
     }
 }
