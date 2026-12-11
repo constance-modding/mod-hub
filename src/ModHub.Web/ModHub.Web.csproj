@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>ModHub.Web</RootNamespace>
     <UserSecretsId>constance-mod-hub</UserSecretsId>
+    <!-- The Docker restore layer only sees the csproj (no .razor yet), so the SDK would skip the blazor.web.js package. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 
   <ItemGroup>

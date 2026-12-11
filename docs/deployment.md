@@ -141,6 +141,14 @@ server {
 }
 ```
 
+### Cloudflare
+
+If the site is proxied by Cloudflare:
+
+- Purge the cache after each deploy (Caching, Configuration, Purge Everything, or at least `/_framework/*`, `/app.css`, `/theme.css`). Cloudflare caches `.js` and `.css` by extension; an asset fetched while the old container was still running, or a 404 cached before this version (which sends `Cache-Control: no-store` on 404), would otherwise be served for hours.
+- Keep WebSockets enabled (Network, WebSockets). Interactive parts (rating, comments, editor, admin) run over the Blazor circuit on `/_blazor`.
+- Do not cache HTML: no "Cache Everything" page rule or cache rule on `/`, `/mods*`, `/auth/*`, `/admin`, `/dashboard`. Pages depend on the login cookie and the culture cookie.
+
 ## Backups
 
 Everything stateful is in `/data`: `modhub.db` (SQLite), `media/`, `keys/` (Data Protection keys; losing them logs everyone out) and `theme/`.

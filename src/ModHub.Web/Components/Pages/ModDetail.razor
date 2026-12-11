@@ -98,7 +98,7 @@
                 {
                     var shot = _page.Screenshots[i];
                     <li>
-                        <a href="@GalleryHref("shot-" + i)" aria-label="@L["Mod.OpenScreenshot", i + 1]">
+                        <a href="@GalleryHref("shot-" + i)" data-enhance-nav="false" aria-label="@L["Mod.OpenScreenshot", i + 1]">
                             <img src="@shot.ThumbUrl" width="@shot.Width" height="@shot.Height" alt="@(shot.Caption ?? "")" loading="lazy" decoding="async" />
                         </a>
                     </li>
@@ -110,11 +110,11 @@
                 var prev = (i + _page.Screenshots.Count - 1) % _page.Screenshots.Count;
                 var next = (i + 1) % _page.Screenshots.Count;
                 <div class="lightbox" id="shot-@i" role="dialog" aria-label="@L["Mod.Screenshot", i + 1]">
-                    <a class="lightbox-close" href="@GalleryHref("screenshots")" aria-label="@L["Common.Close"]">×</a>
+                    <a class="lightbox-close" href="@GalleryHref("screenshots")" data-enhance-nav="false" aria-label="@L["Common.Close"]">×</a>
                     @if (_page.Screenshots.Count > 1)
                     {
-                        <a class="lightbox-nav prev" href="@GalleryHref("shot-" + prev)" aria-label="@L["Common.Previous"]">‹</a>
-                        <a class="lightbox-nav next" href="@GalleryHref("shot-" + next)" aria-label="@L["Common.Next"]">›</a>
+                        <a class="lightbox-nav prev" href="@GalleryHref("shot-" + prev)" data-enhance-nav="false" aria-label="@L["Common.Previous"]">‹</a>
+                        <a class="lightbox-nav next" href="@GalleryHref("shot-" + next)" data-enhance-nav="false" aria-label="@L["Common.Next"]">›</a>
                     }
                     <figure>
                         <img src="@shot.Url" width="@shot.Width" height="@shot.Height" alt="@(shot.Caption ?? "")" loading="lazy" decoding="async" />

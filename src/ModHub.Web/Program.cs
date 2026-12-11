@@ -157,6 +157,14 @@ app.Use(async (context, next) =>
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["X-Frame-Options"] = "DENY";
     headers["Content-Security-Policy"] = "frame-ancestors 'none'";
+    context.Response.OnStarting(() =>
+    {
+        if (context.Response.StatusCode == StatusCodes.Status404NotFound)
+        {
+            context.Response.Headers.CacheControl = "no-store";
+        }
+        return Task.CompletedTask;
+    });
     await next();
 });
 if (!app.Environment.IsDevelopment())
